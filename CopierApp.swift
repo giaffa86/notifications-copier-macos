@@ -9,9 +9,12 @@ struct CopierApp: App {
 
     var body: some Scene {
         MenuBarExtra("Notifications Copier", systemImage: "doc.on.clipboard") {
-            Panel(monitor: monitor)
+            CopierMenu(monitor: monitor)
         }
-        .menuBarExtraStyle(.window)
+        .menuBarExtraStyle(.menu)
+        Settings {
+            DetectionSettings()
+        }
     }
 }
 
@@ -190,125 +193,83 @@ final class Monitor: ObservableObject {
     }
 }
 
-struct Panel: View {
+private struct CopierMenu: View {
     @ObservedObject var monitor: Monitor
-    @AppStorage(KeywordLanguage.customKey) private var customLanguages = ""
-    private var newLanguageState = State<String>(wrappedValue: "")
-    private var newLanguage: String {
-        get { newLanguageState.wrappedValue }
-        nonmutating set { newLanguageState.wrappedValue = newValue }
-    }
     @AppStorage("autoPaste") private var autoPaste = false
+
+    var body: some View {
+        Toggle("Copia automaticamente", isOn: $monitor.enabled)
+        Toggle("Incolla nel campo di testo attivo", isOn: $autoPaste)
+        Divider()
+        Text(monitor.status.message)
+        if monitor.status == .access {
+            Button("Apri Accesso completo al disco") {
+                if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") {
+                    NSWorkspace.shared.open(url)
+                }
+            }
+        }
+        if autoPaste && !AXIsProcessTrusted() {
+            Button("Apri impostazioni Accessibilità") {
+                _ = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
+            }
+        }
+        Divider()
+        SettingsLink {
+            Text("Impostazioni…")
+        }
+        .keyboardShortcut(",")
+        Button("Esci") { NSApplication.shared.terminate(nil) }
+            .keyboardShortcut("q")
+    }
+}
+
+private struct DetectionSettings: View {
+    @AppStorage(KeywordLanguage.customKey) private var customLanguages = ""
+    private var draft = State<String>(wrappedValue: "")
     @AppStorage("pinMin") private var pinMin = 4
     @AppStorage("pinMax") private var pinMax = 8
     @AppStorage("tokenMin") private var tokenMin = 5
     @AppStorage("tokenMax") private var tokenMax = 10
 
-    private func addLanguage() {
-        let id = newLanguage.trimmingCharacters(in: .whitespacesAndNewlines)
+    private var languageID: String {
+        draft.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines)
             .lowercased().replacingOccurrences(of: "_", with: "-")
-        guard id.range(of: #"^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$"#, options: .regularExpression) != nil,
-              !KeywordLanguage.languages(custom: customLanguages).contains(where: { $0.id == id })
-        else { return }
-        customLanguages = [customLanguages, id].filter { !$0.isEmpty }.joined(separator: ",")
-        UserDefaults.standard.set(true, forKey: "keywords.enabled." + id)
-        newLanguage = ""
+    }
+
+    private var canAddLanguage: Bool {
+        languageID.range(of: #"^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$"#, options: .regularExpression) != nil
+            && !KeywordLanguage.languages(custom: customLanguages).contains(where: { $0.id == languageID })
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            VStack(spacing: 10) {
-                Toggle("Copia automaticamente", isOn: $monitor.enabled)
-                Toggle("Incolla nel campo di testo attivo", isOn: $autoPaste)
+        Form {
+            Section("Lunghezza dei codici") {
+                Stepper("Minimo cifre PIN: \(pinMin)", value: $pinMin, in: 1...pinMax)
+                Stepper("Massimo cifre PIN: \(pinMax)", value: $pinMax, in: pinMin...20)
+                Stepper("Minimo caratteri token: \(tokenMin)", value: $tokenMin, in: 2...tokenMax)
+                Stepper("Massimo caratteri token: \(tokenMax)", value: $tokenMax, in: tokenMin...32)
             }
-            .toggleStyle(.switch)
-            .frame(maxWidth: .infinity)
-
-            if monitor.status == .access {
-                Button("Apri Accesso completo al disco") {
-                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") {
-                        NSWorkspace.shared.open(url)
-                    }
+            Section("Parole chiave per lingua") {
+                ForEach(KeywordLanguage.languages(custom: customLanguages), id: \.id) {
+                    LanguageSettings(language: $0)
                 }
-            }
-            if autoPaste && !AXIsProcessTrusted() {
-                Button("Apri impostazioni Accessibilità") {
-                    let key = "AXTrustedCheckOptionPrompt"
-                    _ = AXIsProcessTrustedWithOptions([key: true] as CFDictionary)
-                }
-            }
-
-            Divider()
-            DisclosureGroup("Impostazioni di rilevamento") {
-                VStack(alignment: .leading, spacing: 10) {
-                    DisclosureGroup("Parole chiave per lingua") {
-                        ScrollView {
-                            VStack(alignment: .leading, spacing: 10) {
-                                ForEach(KeywordLanguage.languages(custom: customLanguages), id: \.id) {
-                                    LanguageSettings(language: $0)
-                                }
-                                HStack {
-                                    TextField("Codice lingua, es. pl", text: newLanguageState.projectedValue)
-                                    Button("Aggiungi") { addLanguage() }
-                                        .disabled(newLanguage.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                                }
-                            }
-                            .padding(.vertical, 4)
-                        }
-                        .frame(height: 180)
+                HStack {
+                    TextField("Codice lingua, es. pl", text: draft.projectedValue)
+                    Button("Aggiungi") {
+                        let id = languageID
+                        UserDefaults.standard.set(true, forKey: "keywords.enabled." + id)
+                        customLanguages = [customLanguages, id].filter { !$0.isEmpty }.joined(separator: ",")
+                        draft.wrappedValue = ""
                     }
-                    Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 6) {
-                        GridRow {
-                            Color.clear.frame(width: 0, height: 0)
-                            Text("Minimo").foregroundStyle(.secondary)
-                            Text("Massimo").foregroundStyle(.secondary)
-                        }
-                        GridRow {
-                            Text("Cifre PIN")
-                            limitStepper("Minimo cifre PIN", value: $pinMin, in: 1...pinMax)
-                            limitStepper("Massimo cifre PIN", value: $pinMax, in: pinMin...20)
-                        }
-                        GridRow {
-                            Text("Caratteri token")
-                            limitStepper("Minimo caratteri token", value: $tokenMin, in: 2...tokenMax)
-                            limitStepper("Massimo caratteri token", value: $tokenMax, in: tokenMin...32)
-                        }
-                    }
-                    .font(.subheadline)
+                    .disabled(!canAddLanguage)
                 }
-                .padding(.top, 8)
-            }
-
-            Divider()
-            HStack(spacing: 8) {
-                Text(monitor.status.message)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.updatesFrequently)
-                Spacer(minLength: 4)
-                Button("Esci") { NSApplication.shared.terminate(nil) }
-                    .controlSize(.small)
-                    .keyboardShortcut("q")
             }
         }
-        .padding(14)
-        .frame(width: 330)
-    }
-
-    private func limitStepper(_ title: String, value: Binding<Int>, in range: ClosedRange<Int>) -> some View {
-        HStack(spacing: 5) {
-            Text(value.wrappedValue.formatted())
-                .monospacedDigit()
-                .accessibilityHidden(true)
-            Stepper(title, value: value, in: range)
-                .labelsHidden()
-                .controlSize(.small)
-                .accessibilityValue(value.wrappedValue.formatted())
-        }
+        .formStyle(.grouped)
+        .frame(width: 520, height: 510)
     }
 }
-
 
 private struct LanguageSettings: View {
     let language: KeywordLanguage

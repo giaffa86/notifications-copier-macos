@@ -38,7 +38,7 @@ Enable **Paste into the active text field** (*Incolla nel campo di testo attivo*
 
 ## Keywords by language
 
-Open **Keywords by language** (*Parole chiave per lingua*) to enable or edit the lists for Italian, English, Spanish, French, German, Portuguese, and Dutch. All seven are enabled by default. To add a language, enter its language tag, such as `pl`, and fill in its list. Separate words and phrases with commas.
+Open **Settings** (*Impostazioni…*) from the menu bar, then use **Keywords by language** (*Parole chiave per lingua*) to enable or edit the lists for Italian, English, Spanish, French, German, Portuguese, and Dutch. All seven are enabled by default. To add a language, enter its language tag, such as `pl`, and fill in its list. Separate words and phrases with commas.
 
 The detector gives priority to codes that follow a configured phrase. It skips a notification if multiple codes are equally plausible. If a single check finds distinct codes in separate notifications, it copies the most recent one and skips automatic paste for that check.
 
