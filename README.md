@@ -12,6 +12,19 @@ On macOS 15 or later, install the Xcode Command Line Tools and run this command 
 
 The script creates a universal **Notifications Copier.app** for Apple Silicon and Intel. The bundle is ad hoc signed for local use and is not notarized. To choose another destination, pass the bundle path as an argument to `build.sh`.
 
+### Build the Liquid Glass icon
+
+The release bundle includes a native, layered Liquid Glass icon. To compile
+it from source, install Xcode 26 or later, complete its first launch, and run
+
+```sh
+BUILD_LIQUID_GLASS_ICON=1 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer ./build.sh
+```
+
+Open `assets/AppIcon.icon` in Icon Composer to edit the bell, clipboard, and
+code dots. A regular `./build.sh` uses the classic icon and works with the
+Xcode Command Line Tools alone.
+
 ## Install and test
 
 1. Move **Notifications Copier.app** to **Applications** and open it.
@@ -43,6 +56,8 @@ From the repository directory, pull the latest changes and rebuild the bundle.
 git pull --ff-only
 ./build.sh
 ```
+
+To keep the native Liquid Glass icon in a local build, use the Liquid Glass build command above after pulling.
 
 After the build succeeds, quit Notifications Copier from its menu. In Finder, drag the new **Notifications Copier.app** into **Applications**, confirm the replacement, and reopen the app.
 

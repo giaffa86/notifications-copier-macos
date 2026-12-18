@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#2b2f3d"/>
+      <stop offset="0.55" stop-color="#252938"/>
+      <stop offset="1" stop-color="#292d3b"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#67b1ff"/>
+      <stop offset="1" stop-color="#559ef5"/>
+    </linearGradient>
+    <linearGradient id="green" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#64e594"/>
+      <stop offset="1" stop-color="#4fd58a"/>
+    </linearGradient>
+  </defs>
+  <g fill="url(#green)">
+    <circle cx="282" cy="340" r="19"/>
+    <circle cx="327" cy="340" r="19"/>
+    <circle cx="372" cy="340" r="19"/>
+  </g>
+</svg>

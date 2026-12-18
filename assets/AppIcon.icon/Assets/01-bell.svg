@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#2b2f3d"/>
+      <stop offset="0.55" stop-color="#252938"/>
+      <stop offset="1" stop-color="#292d3b"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#67b1ff"/>
+      <stop offset="1" stop-color="#559ef5"/>
+    </linearGradient>
+    <linearGradient id="green" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#64e594"/>
+      <stop offset="1" stop-color="#4fd58a"/>
+    </linearGradient>
+  </defs>
+  <!-- Notification bell, including the crown and clapper. -->
+  <path d="M210 119 V108 A27 27 0 0 1 264 108 V119 Z" fill="url(#blue)"/>
+  <path d="M154 319 C154 377 219 377 219 319" fill="none" stroke="url(#blue)" stroke-width="21"/>
+  <path d="M326 220 C322 161 286 119 239 119 C189 119 151 157 142 209 C137 248 125 276 102 302 Q92 314 106 319 H246"
+        fill="none" stroke="url(#blue)" stroke-width="22" stroke-linejoin="round"/>
+
+</svg>

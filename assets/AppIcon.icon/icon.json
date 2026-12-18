@@ -1,0 +1,66 @@
+{
+  "fill": {
+    "automatic-gradient": "srgb:0.14,0.16,0.22,1.0"
+  },
+  "groups": [
+    {
+      "name": "Bell",
+      "layers": [
+        {
+          "name": "Bell",
+          "image-name": "01-bell.svg",
+          "glass": true,
+          "position": {
+            "scale": 1,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "specular": true
+    },
+    {
+      "name": "Clipboard",
+      "layers": [
+        {
+          "name": "Clipboard",
+          "image-name": "02-clipboard.svg",
+          "glass": true,
+          "position": {
+            "scale": 1,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "specular": true
+    },
+    {
+      "name": "Code Dots",
+      "layers": [
+        {
+          "name": "Code Dots",
+          "image-name": "03-code-dots.svg",
+          "glass": true,
+          "position": {
+            "scale": 1,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "specular": true
+    }
+  ],
+  "supported-platforms": {
+    "squares": [
+      "macOS"
+    ]
+  }
+}

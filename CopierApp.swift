@@ -216,22 +216,14 @@ struct Panel: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Label("Notifications Copier", systemImage: "doc.on.clipboard")
-                .font(.headline)
-            Toggle("Copia automaticamente", isOn: $monitor.enabled)
-                .toggleStyle(.switch)
-            Toggle("Incolla nel campo di testo attivo", isOn: $autoPaste)
-                .toggleStyle(.switch)
-            if autoPaste && !AXIsProcessTrusted() {
-                Button("Apri impostazioni Accessibilità") {
-                    let key = "AXTrustedCheckOptionPrompt"
-                    _ = AXIsProcessTrustedWithOptions([key: true] as CFDictionary)
-                }
+        VStack(alignment: .leading, spacing: 12) {
+            VStack(spacing: 10) {
+                Toggle("Copia automaticamente", isOn: $monitor.enabled)
+                Toggle("Incolla nel campo di testo attivo", isOn: $autoPaste)
             }
-            Text(monitor.status.message)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+            .toggleStyle(.switch)
+            .frame(maxWidth: .infinity)
+
             if monitor.status == .access {
                 Button("Apri Accesso completo al disco") {
                     if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") {
@@ -239,33 +231,81 @@ struct Panel: View {
                     }
                 }
             }
+            if autoPaste && !AXIsProcessTrusted() {
+                Button("Apri impostazioni Accessibilità") {
+                    let key = "AXTrustedCheckOptionPrompt"
+                    _ = AXIsProcessTrustedWithOptions([key: true] as CFDictionary)
+                }
+            }
+
             Divider()
-            DisclosureGroup("Parole chiave per lingua") {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 10) {
-                        ForEach(KeywordLanguage.languages(custom: customLanguages), id: \.id) {
-                            LanguageSettings(language: $0)
+            DisclosureGroup("Impostazioni di rilevamento") {
+                VStack(alignment: .leading, spacing: 10) {
+                    DisclosureGroup("Parole chiave per lingua") {
+                        ScrollView {
+                            VStack(alignment: .leading, spacing: 10) {
+                                ForEach(KeywordLanguage.languages(custom: customLanguages), id: \.id) {
+                                    LanguageSettings(language: $0)
+                                }
+                                HStack {
+                                    TextField("Codice lingua, es. pl", text: newLanguageState.projectedValue)
+                                    Button("Aggiungi") { addLanguage() }
+                                        .disabled(newLanguage.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                                }
+                            }
+                            .padding(.vertical, 4)
                         }
-                        HStack {
-                            TextField("Codice lingua, es. pl", text: newLanguageState.projectedValue)
-                            Button("Aggiungi") { addLanguage() }
-                                .disabled(newLanguage.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        .frame(height: 180)
+                    }
+                    Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 6) {
+                        GridRow {
+                            Color.clear.frame(width: 0, height: 0)
+                            Text("Minimo").foregroundStyle(.secondary)
+                            Text("Massimo").foregroundStyle(.secondary)
+                        }
+                        GridRow {
+                            Text("Cifre PIN")
+                            limitStepper("Minimo cifre PIN", value: $pinMin, in: 1...pinMax)
+                            limitStepper("Massimo cifre PIN", value: $pinMax, in: pinMin...20)
+                        }
+                        GridRow {
+                            Text("Caratteri token")
+                            limitStepper("Minimo caratteri token", value: $tokenMin, in: 2...tokenMax)
+                            limitStepper("Massimo caratteri token", value: $tokenMax, in: tokenMin...32)
                         }
                     }
-                    .padding(.vertical, 4)
+                    .font(.subheadline)
                 }
-                .frame(height: 220)
+                .padding(.top, 8)
             }
-            Stepper("Minimo cifre PIN   \(pinMin)", value: $pinMin, in: 1...pinMax)
-            Stepper("Massimo cifre PIN   \(pinMax)", value: $pinMax, in: pinMin...20)
-            Stepper("Minimo caratteri token   \(tokenMin)", value: $tokenMin, in: 2...tokenMax)
-            Stepper("Massimo caratteri token   \(tokenMax)", value: $tokenMax, in: tokenMin...32)
+
             Divider()
-            Button("Esci") { NSApplication.shared.terminate(nil) }
-                .keyboardShortcut("q")
+            HStack(spacing: 8) {
+                Text(monitor.status.message)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.updatesFrequently)
+                Spacer(minLength: 4)
+                Button("Esci") { NSApplication.shared.terminate(nil) }
+                    .controlSize(.small)
+                    .keyboardShortcut("q")
+            }
         }
-        .padding(16)
-        .frame(width: 350)
+        .padding(14)
+        .frame(width: 330)
+    }
+
+    private func limitStepper(_ title: String, value: Binding<Int>, in range: ClosedRange<Int>) -> some View {
+        HStack(spacing: 5) {
+            Text(value.wrappedValue.formatted())
+                .monospacedDigit()
+                .accessibilityHidden(true)
+            Stepper(title, value: value, in: range)
+                .labelsHidden()
+                .controlSize(.small)
+                .accessibilityValue(value.wrappedValue.formatted())
+        }
     }
 }
 
