@@ -5,6 +5,9 @@ app="${1:-$PWD/Notifications Copier.app}"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp assets/AppIcon.icns "$app/Contents/Resources/AppIcon.icns"
 cp Info.plist "$app/Contents/Info.plist"
+for localization in Resources/*.lproj; do
+    ditto "$localization" "$app/Contents/Resources/${localization##*/}"
+done
 if [[ "${BUILD_LIQUID_GLASS_ICON:-0}" == 1 ]]; then
     icon_build=$(mktemp -d)
     trap 'rm -rf "$icon_build"' EXIT

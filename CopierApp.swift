@@ -3,6 +3,21 @@ import ApplicationServices
 import SwiftUI
 import OSLog
 
+private func localized(_ key: String) -> String {
+    NSLocalizedString(key, comment: "")
+}
+
+private func localized(_ key: String, _ argument: CVarArg) -> String {
+    String.localizedStringWithFormat(localized(key), argument)
+}
+
+private extension KeywordLanguage {
+    var displayName: String {
+        let locale = Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en")
+        return locale.localizedString(forIdentifier: id) ?? name
+    }
+}
+
 @main
 struct CopierApp: App {
     @StateObject private var monitor = Monitor()
@@ -25,13 +40,13 @@ final class Monitor: ObservableObject {
 
         var message: String {
             switch self {
-            case .paused: "Copia automatica in pausa"
-            case .checking: "Verifica dell’accesso alle notifiche…"
-            case .watching: "In ascolto di nuove notifiche"
-            case .copied: "Codice copiato negli appunti"
-            case .access: "Accesso al Centro Notifiche non disponibile"
-            case .schema: "Formato del Centro Notifiche non supportato"
-            case .query: "Lettura temporaneamente non disponibile"
+            case .paused: localized("status.paused")
+            case .checking: localized("status.checking")
+            case .watching: localized("status.watching")
+            case .copied: localized("status.copied")
+            case .access: localized("status.access")
+            case .schema: localized("status.schema")
+            case .query: localized("status.query")
             }
         }
     }
@@ -198,34 +213,35 @@ private struct CopierMenu: View {
     @AppStorage("autoPaste") private var autoPaste = false
 
     var body: some View {
-        Toggle("Copia automaticamente", isOn: $monitor.enabled)
-        Toggle("Incolla nel campo di testo attivo", isOn: $autoPaste)
+        Toggle(localized("menu.copy"), isOn: $monitor.enabled)
+        Toggle(localized("menu.paste"), isOn: $autoPaste)
         Divider()
         Text(monitor.status.message)
         if monitor.status == .access {
-            Button("Apri Accesso completo al disco") {
+            Button(localized("menu.disk")) {
                 if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") {
                     NSWorkspace.shared.open(url)
                 }
             }
         }
         if autoPaste && !AXIsProcessTrusted() {
-            Button("Apri impostazioni Accessibilità") {
+            Button(localized("menu.accessibility")) {
                 _ = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
             }
         }
         Divider()
         SettingsLink {
-            Text("Impostazioni…")
+            Text(localized("menu.settings"))
         }
         .keyboardShortcut(",")
-        Button("Esci") { NSApplication.shared.terminate(nil) }
+        Button(localized("menu.quit")) { NSApplication.shared.terminate(nil) }
             .keyboardShortcut("q")
     }
 }
 
 private struct DetectionSettings: View {
     @AppStorage(KeywordLanguage.customKey) private var customLanguages = ""
+    @AppStorage(KeywordLanguage.removedKey) private var removedLanguages = ""
     private var draft = State<String>(wrappedValue: "")
     @AppStorage("pinMin") private var pinMin = 4
     @AppStorage("pinMax") private var pinMax = 8
@@ -239,30 +255,52 @@ private struct DetectionSettings: View {
 
     private var canAddLanguage: Bool {
         languageID.range(of: #"^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$"#, options: .regularExpression) != nil
-            && !KeywordLanguage.languages(custom: customLanguages).contains(where: { $0.id == languageID })
+            && !visibleLanguages.contains(where: { $0.id == languageID })
+    }
+
+    private var visibleLanguages: [KeywordLanguage] {
+        KeywordLanguage.visibleLanguages(custom: customLanguages, removed: removedLanguages)
+    }
+
+    private func addLanguage() {
+        let id = languageID
+        guard canAddLanguage else { return }
+        if KeywordLanguage.languages(custom: customLanguages).contains(where: { $0.id == id }) {
+            removedLanguages = removedLanguages.split(separator: ",")
+                .filter { $0 != id }.joined(separator: ",")
+        } else {
+            UserDefaults.standard.set(true, forKey: "keywords.enabled." + id)
+            customLanguages = [customLanguages, id].filter { !$0.isEmpty }.joined(separator: ",")
+        }
+        draft.wrappedValue = ""
     }
 
     var body: some View {
         Form {
-            Section("Lunghezza dei codici") {
-                Stepper("Minimo cifre PIN: \(pinMin)", value: $pinMin, in: 1...pinMax)
-                Stepper("Massimo cifre PIN: \(pinMax)", value: $pinMax, in: pinMin...20)
-                Stepper("Minimo caratteri token: \(tokenMin)", value: $tokenMin, in: 2...tokenMax)
-                Stepper("Massimo caratteri token: \(tokenMax)", value: $tokenMax, in: tokenMin...32)
+            Section(localized("settings.length")) {
+                Stepper(localized("settings.pinMin", Int64(pinMin)), value: $pinMin, in: 1...pinMax)
+                Stepper(localized("settings.pinMax", Int64(pinMax)), value: $pinMax, in: pinMin...20)
+                Stepper(localized("settings.tokenMin", Int64(tokenMin)), value: $tokenMin, in: 2...tokenMax)
+                Stepper(localized("settings.tokenMax", Int64(tokenMax)), value: $tokenMax, in: tokenMin...32)
             }
-            Section("Parole chiave per lingua") {
-                ForEach(KeywordLanguage.languages(custom: customLanguages), id: \.id) {
-                    LanguageSettings(language: $0)
-                }
+            Section(localized("settings.languages")) {
                 HStack {
-                    TextField("Codice lingua, es. pl", text: draft.projectedValue)
-                    Button("Aggiungi") {
-                        let id = languageID
-                        UserDefaults.standard.set(true, forKey: "keywords.enabled." + id)
-                        customLanguages = [customLanguages, id].filter { !$0.isEmpty }.joined(separator: ",")
-                        draft.wrappedValue = ""
+                    TextField(localized("settings.languageCode"), text: draft.projectedValue)
+                        .textFieldStyle(.roundedBorder)
+                    Button(localized("settings.add")) { addLanguage() }
+                        .disabled(!canAddLanguage)
+                }
+                if visibleLanguages.isEmpty {
+                    Text(localized("settings.empty"))
+                        .foregroundStyle(.secondary)
+                }
+            }
+            ForEach(visibleLanguages, id: \.id) { language in
+                Section(language.displayName) {
+                    LanguageSettings(language: language) {
+                        removedLanguages = [removedLanguages, language.id]
+                            .filter { !$0.isEmpty }.joined(separator: ",")
                     }
-                    .disabled(!canAddLanguage)
                 }
             }
         }
@@ -273,20 +311,42 @@ private struct DetectionSettings: View {
 
 private struct LanguageSettings: View {
     let language: KeywordLanguage
+    let remove: () -> Void
+    private var languageName: String { language.displayName }
     @AppStorage private var enabled: Bool
     @AppStorage private var words: String
 
-    init(language: KeywordLanguage) {
+    init(language: KeywordLanguage, remove: @escaping () -> Void) {
         self.language = language
+        self.remove = remove
         _enabled = AppStorage(wrappedValue: language.enabledByDefault, language.enabledKey)
         _words = AppStorage(wrappedValue: language.words, language.wordsKey)
     }
 
     var body: some View {
-        Toggle(language.name, isOn: $enabled)
-        if enabled {
-            TextField("Parole e frasi separate da virgole", text: $words, axis: .vertical)
-                .lineLimit(2...4)
+        HStack {
+            Toggle(localized("language.enable"), isOn: $enabled)
+                .accessibilityLabel(localized("language.enableName", languageName))
+            Spacer()
+            Button(localized("language.remove"), role: .destructive, action: remove)
+                .accessibilityLabel(localized("language.removeName", languageName))
+        }
+        VStack(alignment: .leading, spacing: 6) {
+            Text(localized("language.instructions"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            TextEditor(text: $words)
+                .font(.body)
+                .padding(5)
+                .scrollContentBackground(.hidden)
+                .frame(height: 76)
+                .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: 6))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 6)
+                        .strokeBorder(Color(nsColor: .separatorColor), lineWidth: 1)
+                        .allowsHitTesting(false)
+                }
+                .accessibilityLabel(localized("language.keywordsName", languageName))
         }
     }
 }

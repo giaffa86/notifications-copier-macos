@@ -36,9 +36,16 @@ Xcode Command Line Tools alone.
 
 Enable **Paste into the active text field** (*Incolla nel campo di testo attivo*) and allow Notifications Copier under **System Settings → Privacy & Security → Accessibility**. When a code arrives, the app tries to insert it into the focused text field. It skips secure fields and fields that do not support editing through Accessibility. The code remains available on the clipboard.
 
+## Interface languages
+
+The interface follows your macOS language preferences. It supports Italian,
+English, Spanish, French, German, Portuguese, and Dutch, with English as
+the fallback. Your active keyword dictionaries are independent of the
+interface language.
+
 ## Keywords by language
 
-Open **Settings** (*Impostazioni…*) from the menu bar, then use **Keywords by language** (*Parole chiave per lingua*) to enable or edit the lists for Italian, English, Spanish, French, German, Portuguese, and Dutch. All seven are enabled by default. To add a language, enter its language tag, such as `pl`, and fill in its list. Separate words and phrases with commas.
+Open **Settings** (*Impostazioni…*) from the menu bar, then use **Keywords by language** (*Parole chiave per lingua*) to enable or edit the lists for Italian, English, Spanish, French, German, Portuguese, and Dutch. All seven are enabled by default. To add a language, enter its language tag, such as `pl`, and fill in its list. Use **Remove** to exclude a language from detection. Adding it back with the same tag restores its saved keywords. Separate words and phrases with commas.
 
 The detector gives priority to codes that follow a configured phrase. It skips a notification if multiple codes are equally plausible. If a single check finds distinct codes in separate notifications, it copies the most recent one and skips automatic paste for that check.
 

@@ -20,6 +20,7 @@ struct KeywordLanguage {
     var wordsKey: String { "keywords.words." + id }
 
     static let customKey = "keywords.customLanguages"
+    static let removedKey = "keywords.removedLanguages"
 
     static func languages(custom: String) -> [Self] {
         all + custom.split(separator: ",").map {
@@ -27,8 +28,14 @@ struct KeywordLanguage {
         }
     }
 
+    static func visibleLanguages(custom: String, removed: String) -> [Self] {
+        let hidden = Set(removed.split(separator: ",").map(String.init))
+        return languages(custom: custom).filter { !hidden.contains($0.id) }
+    }
+
     static func settings(_ defaults: UserDefaults) -> String {
-        languages(custom: defaults.string(forKey: customKey) ?? "").filter { defaults.object(forKey: $0.enabledKey) as? Bool ?? $0.enabledByDefault }
+        visibleLanguages(custom: defaults.string(forKey: customKey) ?? "",
+                         removed: defaults.string(forKey: removedKey) ?? "").filter { defaults.object(forKey: $0.enabledKey) as? Bool ?? $0.enabledByDefault }
             .map { defaults.string(forKey: $0.wordsKey) ?? $0.words }
             .joined(separator: ",")
     }
