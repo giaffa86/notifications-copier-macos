@@ -3,11 +3,11 @@ import ApplicationServices
 import SwiftUI
 import OSLog
 
-private func localized(_ key: String) -> String {
+func localized(_ key: String) -> String {
     NSLocalizedString(key, comment: "")
 }
 
-private func localized(_ key: String, _ argument: CVarArg) -> String {
+func localized(_ key: String, _ argument: CVarArg) -> String {
     String.localizedStringWithFormat(localized(key), argument)
 }
 
@@ -21,10 +21,11 @@ private extension KeywordLanguage {
 @main
 struct CopierApp: App {
     @StateObject private var monitor = Monitor()
+    @StateObject private var updates = UpdateController()
 
     var body: some Scene {
         MenuBarExtra("Notifications Copier", systemImage: "doc.on.clipboard") {
-            CopierMenu(monitor: monitor)
+            CopierMenu(monitor: monitor, updates: updates)
         }
         .menuBarExtraStyle(.menu)
         Settings {
@@ -210,6 +211,7 @@ final class Monitor: ObservableObject {
 
 private struct CopierMenu: View {
     @ObservedObject var monitor: Monitor
+    @ObservedObject var updates: UpdateController
     @AppStorage("autoPaste") private var autoPaste = false
 
     var body: some View {
@@ -234,6 +236,8 @@ private struct CopierMenu: View {
             Text(localized("menu.settings"))
         }
         .keyboardShortcut(",")
+        Button(localized(updates.busy ? "update.busy" : "update.check")) { updates.check() }
+            .disabled(updates.busy)
         Button(localized("menu.quit")) { NSApplication.shared.terminate(nil) }
             .keyboardShortcut("q")
     }

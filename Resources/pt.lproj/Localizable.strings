@@ -26,3 +26,14 @@
 "language.removeName" = "Remover %@";
 "language.instructions" = "Separe as palavras e expressões com vírgulas";
 "language.keywordsName" = "Palavras-chave para %@";
+"update.check" = "Procurar atualizações…";
+"update.busy" = "Atualização em curso…";
+"update.current" = "A aplicação está atualizada";
+"update.available" = "A versão %@ está disponível";
+"update.confirm" = "Transferir esta versão do GitHub e reiniciar a aplicação? O macOS pode pedir que renove as permissões após a atualização.";
+"update.install" = "Transferir e instalar";
+"update.cancel" = "Cancelar";
+"update.ok" = "OK";
+"update.failed" = "A atualização falhou";
+"update.failedDetail" = "Verifique a ligação e as permissões de escrita na pasta da aplicação. Também pode transferir o ZIP do GitHub.";
+"update.rollback" = "Não foi possível restaurar a aplicação anterior. Continua disponível em:";

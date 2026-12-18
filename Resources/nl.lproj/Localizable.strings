@@ -26,3 +26,14 @@
 "language.removeName" = "Verwijder %@";
 "language.instructions" = "Scheid woorden en woordgroepen met komma’s";
 "language.keywordsName" = "Trefwoorden voor %@";
+"update.check" = "Zoek naar updates…";
+"update.busy" = "Update wordt uitgevoerd…";
+"update.current" = "De app is bijgewerkt";
+"update.available" = "Versie %@ is beschikbaar";
+"update.confirm" = "Deze versie downloaden van GitHub en de app herstarten? Mogelijk moet je macOS-machtigingen opnieuw verlenen.";
+"update.install" = "Download en installeer";
+"update.cancel" = "Annuleer";
+"update.ok" = "OK";
+"update.failed" = "Update mislukt";
+"update.failedDetail" = "Controleer je verbinding en of je naar de appmap kunt schrijven. Je kunt het ZIP-bestand ook downloaden van GitHub.";
+"update.rollback" = "De vorige app kon niet worden teruggezet. Je vindt die hier:";

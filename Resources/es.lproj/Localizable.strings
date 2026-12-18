@@ -26,3 +26,14 @@
 "language.removeName" = "Quitar %@";
 "language.instructions" = "Separa las palabras y frases con comas";
 "language.keywordsName" = "Palabras clave para %@";
+"update.check" = "Buscar actualizaciones…";
+"update.busy" = "Actualización en curso…";
+"update.current" = "La app está actualizada";
+"update.available" = "La versión %@ está disponible";
+"update.confirm" = "¿Descargar esta versión de GitHub y reiniciar la app? Puede que macOS te pida renovar los permisos tras actualizar.";
+"update.install" = "Descargar e instalar";
+"update.cancel" = "Cancelar";
+"update.ok" = "Aceptar";
+"update.failed" = "No se pudo actualizar";
+"update.failedDetail" = "Comprueba la conexión y los permisos de escritura de la carpeta de la app. También puedes descargar el ZIP desde GitHub.";
+"update.rollback" = "No se pudo restaurar la app anterior. Sigue disponible en:";

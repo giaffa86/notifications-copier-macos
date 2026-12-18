@@ -53,9 +53,18 @@ The detector gives priority to codes that follow a configured phrase. It skips a
 
 The app reads the Notification Center SQLite database in read-only mode when macOS reports a write. A fallback check runs every 10 seconds to catch missed events, including when macOS recreates the files. Apple uses a private database format that can change between macOS versions. [Notification Center database format](https://github.com/ydkhatri/mac_apt/wiki/NOTIFICATIONS)
 
-Copying replaces the current clipboard contents. Other apps with clipboard access can read the code. Notifications Copier does not use the network or keep a history. While monitoring is active, it keeps the last copied code in memory to avoid copying it again within 90 seconds.
+Copying replaces the current clipboard contents. Other apps with clipboard access can read the code. Notifications Copier only contacts GitHub when you check for updates. It does not send notification contents or keep a history. While monitoring is active, it keeps the last copied code in memory to avoid copying it again within 90 seconds.
 
 ## Update from GitHub
+
+Choose **Check for Updates…** from the menu bar. If a newer release is
+available, confirm to download and install it. The app checks the ZIP against
+the SHA-256 digest published by GitHub, verifies the bundle signature and
+version, then replaces and relaunches the installed app. Your account needs
+write access to the folder containing the app. macOS may ask you to renew
+permissions after the update.
+
+### Update a build from source
 
 From the repository directory, pull the latest changes and rebuild the bundle.
 

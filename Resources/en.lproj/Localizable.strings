@@ -26,3 +26,14 @@
 "language.removeName" = "Remove %@";
 "language.instructions" = "Separate words and phrases with commas";
 "language.keywordsName" = "Keywords for %@";
+"update.check" = "Check for Updates…";
+"update.busy" = "Update in progress…";
+"update.current" = "You’re up to date";
+"update.available" = "Version %@ is available";
+"update.confirm" = "Download this version from GitHub and restart the app? macOS may require you to renew permissions after updating.";
+"update.install" = "Download and Install";
+"update.cancel" = "Cancel";
+"update.ok" = "OK";
+"update.failed" = "Update failed";
+"update.failedDetail" = "Check your connection and make sure you can write to the app’s folder. You can also download the ZIP from GitHub.";
+"update.rollback" = "Could not restore the previous app. It is still available at:";

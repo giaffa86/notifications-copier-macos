@@ -23,7 +23,7 @@ else
 fi
 for arch in arm64 x86_64; do
     xcrun swiftc -target "$arch-apple-macosx15.0" -O -module-cache-path "$PWD/.module-cache" \
-        CopierApp.swift Detection.swift NotificationStore.swift DatabaseChanges.swift -lsqlite3 \
+        CopierApp.swift Detection.swift NotificationStore.swift DatabaseChanges.swift Updater.swift -lsqlite3 \
         -o "$app/Contents/MacOS/NotificationsCopier-$arch"
 done
 xcrun lipo -create "$app/Contents/MacOS/NotificationsCopier-arm64" \

@@ -26,3 +26,14 @@
 "language.removeName" = "%@ entfernen";
 "language.instructions" = "Wörter und Ausdrücke durch Kommas trennen";
 "language.keywordsName" = "Schlüsselwörter für %@";
+"update.check" = "Nach Updates suchen …";
+"update.busy" = "Update läuft …";
+"update.current" = "Die App ist auf dem neuesten Stand";
+"update.available" = "Version %@ ist verfügbar";
+"update.confirm" = "Diese Version von GitHub laden und die App neu starten? Nach dem Update müssen Berechtigungen möglicherweise erneut erteilt werden.";
+"update.install" = "Laden und installieren";
+"update.cancel" = "Abbrechen";
+"update.ok" = "OK";
+"update.failed" = "Update fehlgeschlagen";
+"update.failedDetail" = "Prüfe die Verbindung und die Schreibrechte für den App-Ordner. Du kannst die ZIP-Datei auch von GitHub laden.";
+"update.rollback" = "Die vorherige App konnte nicht wiederhergestellt werden. Sie befindet sich hier:";
