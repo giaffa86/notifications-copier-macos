@@ -63,3 +63,22 @@ quella lettura.
 Il progetto è distribuito con licenza GNU GPL v3. Il logo originale proviene
 dal [progetto GNOME](https://github.com/giaffa86/notifications-copier).
 Il file `LICENSE` contiene il testo della licenza.
+
+## Aggiornamento da GitHub
+
+Dalla cartella del repository, scarica gli aggiornamenti e ricompila il bundle.
+
+```sh
+git pull --ff-only
+./build.sh
+```
+
+Dopo una compilazione riuscita, chiudi **Notifications Copier** dal menu
+dell’app. In Finder, trascina il nuovo **Notifications Copier.app** in
+**Applicazioni**, conferma la sostituzione e riapri l’app.
+
+La firma ad hoc cambia a ogni nuova compilazione. Se dopo la sostituzione
+macOS blocca la lettura delle notifiche, rimuovi e aggiungi di nuovo l’app in
+**Impostazioni di Sistema → Privacy e sicurezza → Accesso completo al disco**.
+Se usi l’incolla automatica, controlla anche **Accessibilità**. Riapri l’app
+dopo aver rinnovato i permessi.
