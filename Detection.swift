@@ -7,7 +7,7 @@ struct KeywordLanguage {
 
     static let all: [Self] = [
         .init(id: "it", name: "Italiano", words: "codice di verifica, codice di accesso, codice di sicurezza, codice di autenticazione, codice di conferma, codice monouso, codice temporaneo, codice, otp, pin, token"),
-        .init(id: "en", name: "English", words: "verification code, security code, sign-in code, sign in code, login code, access code, authentication code, confirmation code, one-time code, one-time password, passcode, code, otp, pin, token"),
+        .init(id: "en", name: "English", words: "verification code, security code, sign-in code, sign in code, login code, access code, authentication code, confirmation code, one-time code, one-time password, passcode, authcode, auth code, code, otp, pin, token"),
         .init(id: "es", name: "Español", words: "código de verificación, código de acceso, código de seguridad, código de un solo uso, código, otp, pin"),
         .init(id: "fr", name: "Français", words: "code de vérification, code de sécurité, code de connexion, code à usage unique, code, otp, pin"),
         .init(id: "de", name: "Deutsch", words: "Bestätigungscode, Sicherheitscode, Anmeldecode, Einmalcode, Verifizierungscode, Einmalpasswort, Code, otp, pin"),
