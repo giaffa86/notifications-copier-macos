@@ -1,84 +1,53 @@
-# Notifications Copier per macOS
+# Notifications Copier for macOS
 
-Utility SwiftUI per la barra dei menu, ispirata a
-[Notifications Copier per GNOME](https://github.com/giaffa86/notifications-copier).
-Rileva OTP, PIN e token alfanumerici nelle nuove notifiche e copia il codice negli
-appunti. Le parole chiave e gli intervalli di lunghezza si possono modificare
-dal menu. La rilevazione resta in pausa fino alla prima attivazione.
+A SwiftUI menu bar utility inspired by [Notifications Copier for GNOME](https://github.com/giaffa86/notifications-copier). It detects OTPs, PINs, and alphanumeric tokens in new notifications and copies them to the clipboard. You can configure keywords and code lengths from the menu. Detection starts when you first enable it.
 
-## Installazione
+## Build from source
 
-1. Compila il bundle seguendo le istruzioni qui sotto, sposta **Notifications Copier.app** in Applicazioni e aprila.
-2. Dall’icona degli appunti nella barra dei menu, attiva **Copia automaticamente**.
-3. Se l’app segnala che l’accesso non è disponibile, apri **Impostazioni di Sistema →
-   Privacy e sicurezza → Accesso completo al disco** e aggiungi l’app. Se macOS
-   lo richiede, chiudi e riapri l’app dopo aver concesso il permesso.
-4. Fai arrivare una notifica nuova contenente, ad esempio, «Il tuo codice è 123456».
-   Il menu indica l’avvenuta copia. Usa **⌘V** per incollare il codice.
+On macOS 15 or later, install the Xcode Command Line Tools and run this command from the repository directory.
 
-Il bundle è universale (Apple Silicon e Intel), con destinazione macOS 15 o
-successivo. È firmato ad hoc per uso locale e non è notarizzato.
+```sh
+./build.sh
+```
 
-## Incolla automatica
+The script creates a universal **Notifications Copier.app** for Apple Silicon and Intel. The bundle is ad hoc signed for local use and is not notarized. To choose another destination, pass the bundle path as an argument to `build.sh`.
 
-Attiva **Incolla nel campo di testo attivo** dal menu e autorizza Notifications
-Copier in **Privacy e sicurezza → Accessibilità**. Quando arriva il codice,
-l’app prova a inserirlo nel campo di testo attivo. I campi protetti e i campi
-che non consentono la modifica tramite Accessibilità vengono saltati. Il codice
-resta disponibile negli appunti.
+## Install and test
 
-## Lettura e riservatezza
+1. Move **Notifications Copier.app** to **Applications** and open it.
+2. Click the clipboard icon in the menu bar and enable **Copy automatically** (*Copia automaticamente*).
+3. If the app reports that it cannot access notifications, add it under **System Settings → Privacy & Security → Full Disk Access**. Quit and reopen the app if macOS asks you to.
+4. Trigger a new notification with text such as “Your verification code is 123456.” The menu indicates when the code has been copied. Press **⌘V** to paste it.
 
-L’app legge il database SQLite del Centro Notifiche in sola lettura quando
-macOS segnala una scrittura. Un controllo ogni 10 secondi recupera eventuali
-eventi persi, anche quando il sistema ricrea i file. Apple usa un formato privato per
-questo database, che può cambiare tra versioni di macOS.
-[Formato del database del Centro Notifiche](https://github.com/ydkhatri/mac_apt/wiki/NOTIFICATIONS).
+## Automatic paste
 
-Quando trova più corrispondenze nello stesso controllo, copia l’ultima.
-La copia sostituisce il contenuto corrente degli appunti. Le altre app con
-accesso agli appunti possono leggere il codice. L’app non usa la rete e non
-salva uno storico. Conserva l’ultimo codice copiato in memoria durante
-l’ascolto per evitare copie ripetute entro 90 secondi.
+Enable **Paste into the active text field** (*Incolla nel campo di testo attivo*) and allow Notifications Copier under **System Settings → Privacy & Security → Accessibility**. When a code arrives, the app tries to insert it into the focused text field. It skips secure fields and fields that do not support editing through Accessibility. The code remains available on the clipboard.
 
-## Compilazione dai sorgenti
+## Keywords by language
 
-Con gli strumenti a riga di comando di Xcode, esegui `./build.sh` dalla
-cartella dei sorgenti. Per scegliere la destinazione puoi passare il percorso
-del bundle come argomento.
+Open **Keywords by language** (*Parole chiave per lingua*) to enable or edit the lists for Italian, English, Spanish, French, German, Portuguese, and Dutch. All seven are enabled by default. To add a language, enter its language tag, such as `pl`, and fill in its list. Separate words and phrases with commas.
 
-## Parole chiave per lingua
+The detector gives priority to codes that follow a configured phrase. It skips a notification if multiple codes are equally plausible. If a single check finds distinct codes in separate notifications, it copies the most recent one and skips automatic paste for that check.
 
-Dal menu **Parole chiave per lingua** puoi attivare e configurare Italiano,
-English, Español, Français, Deutsch, Português e Nederlands. Sono attivi
-di default. Puoi aggiungere altre lingue dal menu usando il codice lingua,
-per esempio `pl`, e compilare il relativo dizionario. Separa parole e frasi con virgole. Il rilevatore privilegia i codici
-che seguono una frase configurata. Se nella stessa notifica più codici restano
-ugualmente plausibili, la salta. Se nella stessa lettura rileva codici distinti
-da notifiche diverse, copia il più recente e sospende l’incolla automatica per
-quella lettura.
+## Notification access and privacy
 
-## Licenza
+The app reads the Notification Center SQLite database in read-only mode when macOS reports a write. A fallback check runs every 10 seconds to catch missed events, including when macOS recreates the files. Apple uses a private database format that can change between macOS versions. [Notification Center database format](https://github.com/ydkhatri/mac_apt/wiki/NOTIFICATIONS)
 
-Il progetto è distribuito con licenza GNU GPL v3. Il logo originale proviene
-dal [progetto GNOME](https://github.com/giaffa86/notifications-copier).
-Il file `LICENSE` contiene il testo della licenza.
+Copying replaces the current clipboard contents. Other apps with clipboard access can read the code. Notifications Copier does not use the network or keep a history. While monitoring is active, it keeps the last copied code in memory to avoid copying it again within 90 seconds.
 
-## Aggiornamento da GitHub
+## Update from GitHub
 
-Dalla cartella del repository, scarica gli aggiornamenti e ricompila il bundle.
+From the repository directory, pull the latest changes and rebuild the bundle.
 
 ```sh
 git pull --ff-only
 ./build.sh
 ```
 
-Dopo una compilazione riuscita, chiudi **Notifications Copier** dal menu
-dell’app. In Finder, trascina il nuovo **Notifications Copier.app** in
-**Applicazioni**, conferma la sostituzione e riapri l’app.
+After the build succeeds, quit Notifications Copier from its menu. In Finder, drag the new **Notifications Copier.app** into **Applications**, confirm the replacement, and reopen the app.
 
-La firma ad hoc cambia a ogni nuova compilazione. Se dopo la sostituzione
-macOS blocca la lettura delle notifiche, rimuovi e aggiungi di nuovo l’app in
-**Impostazioni di Sistema → Privacy e sicurezza → Accesso completo al disco**.
-Se usi l’incolla automatica, controlla anche **Accessibilità**. Riapri l’app
-dopo aver rinnovato i permessi.
+Each new build has a different ad hoc signature. If macOS blocks notification access after the update, remove and re-add the app under **System Settings → Privacy & Security → Full Disk Access**. If you use automatic paste, check **Accessibility** as well. Reopen the app after renewing its permissions.
+
+## License
+
+This project is distributed under the GNU General Public License v3. See [LICENSE](LICENSE) for the full text. The original logo comes from the [GNOME project](https://github.com/giaffa86/notifications-copier).
