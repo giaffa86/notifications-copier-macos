@@ -32,6 +32,14 @@ Xcode Command Line Tools alone.
 3. If the app reports that it cannot access notifications, add it under **System Settings → Privacy & Security → Full Disk Access**. Quit and reopen the app if macOS asks you to.
 4. Trigger a new notification with text such as “Your verification code is 123456.” The menu indicates when the code has been copied. Press **⌘V** to paste it.
 
+## Start automatically at login
+
+1. Move **Notifications Copier.app** to **Applications** if you have not already done so.
+2. Open **System Settings → General → Login Items & Extensions**.
+3. Under **Open at Login**, click **+**, select **Notifications Copier** in **Applications**, and click **Add**.
+
+The app appears in the menu bar each time you sign in. To disable automatic launch, select it under **Open at Login** and click **−**. [Apple Support guide to login items](https://support.apple.com/en-euro/guide/mac-help/mh15189/27/mac/27)
+
 ## Automatic paste
 
 Enable **Paste into the active text field** (*Incolla nel campo di testo attivo*) and allow Notifications Copier under **System Settings → Privacy & Security → Accessibility**. When a code arrives, the app tries to insert it into the focused text field. It skips secure fields and fields that do not support editing through Accessibility. The code remains available on the clipboard.
