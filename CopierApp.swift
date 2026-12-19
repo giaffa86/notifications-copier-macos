@@ -244,39 +244,37 @@ private struct CopierMenu: View {
 }
 
 private struct DetectionSettings: View {
-    @AppStorage(KeywordLanguage.customKey) private var customLanguages = ""
-    @AppStorage(KeywordLanguage.removedKey) private var removedLanguages = ""
-    private var draft = State<String>(wrappedValue: "")
+    @State private var languagePreferences = KeywordLanguagePreferences()
+    @State private var selectedLanguageID: String?
+    @State private var newLanguageTag = ""
     @AppStorage("pinMin") private var pinMin = 4
     @AppStorage("pinMax") private var pinMax = 8
     @AppStorage("tokenMin") private var tokenMin = 5
     @AppStorage("tokenMax") private var tokenMax = 10
 
     private var languageID: String {
-        draft.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines)
+        newLanguageTag.trimmingCharacters(in: .whitespacesAndNewlines)
             .lowercased().replacingOccurrences(of: "_", with: "-")
     }
 
-    private var canAddLanguage: Bool {
-        languageID.range(of: #"^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$"#, options: .regularExpression) != nil
-            && !visibleLanguages.contains(where: { $0.id == languageID })
-    }
-
-    private var visibleLanguages: [KeywordLanguage] {
-        KeywordLanguage.visibleLanguages(custom: customLanguages, removed: removedLanguages)
+    private var languageSelection: Binding<String> {
+        Binding(
+            get: {
+                languagePreferences.selection(
+                    requested: selectedLanguageID,
+                    preferred: Bundle.main.preferredLocalizations.first
+                ) ?? ""
+            },
+            set: { selectedLanguageID = $0 }
+        )
     }
 
     private func addLanguage() {
         let id = languageID
-        guard canAddLanguage else { return }
-        if KeywordLanguage.languages(custom: customLanguages).contains(where: { $0.id == id }) {
-            removedLanguages = removedLanguages.split(separator: ",")
-                .filter { $0 != id }.joined(separator: ",")
-        } else {
-            UserDefaults.standard.set(true, forKey: "keywords.enabled." + id)
-            customLanguages = [customLanguages, id].filter { !$0.isEmpty }.joined(separator: ",")
-        }
-        draft.wrappedValue = ""
+        guard languagePreferences.canAdd(id) else { return }
+        languagePreferences.add(id)
+        selectedLanguageID = id
+        newLanguageTag = ""
     }
 
     var body: some View {
@@ -288,58 +286,67 @@ private struct DetectionSettings: View {
                 Stepper(localized("settings.tokenMax", Int64(tokenMax)), value: $tokenMax, in: tokenMin...32)
             }
             Section(localized("settings.languages")) {
-                HStack {
-                    TextField(localized("settings.languageCode"), text: draft.projectedValue)
-                        .textFieldStyle(.roundedBorder)
-                    Button(localized("settings.add")) { addLanguage() }
-                        .disabled(!canAddLanguage)
-                }
-                if visibleLanguages.isEmpty {
+                if languagePreferences.visibleEntries.isEmpty {
                     Text(localized("settings.empty"))
                         .foregroundStyle(.secondary)
-                }
-            }
-            ForEach(visibleLanguages, id: \.id) { language in
-                Section(language.displayName) {
-                    LanguageSettings(language: language) {
-                        removedLanguages = [removedLanguages, language.id]
-                            .filter { !$0.isEmpty }.joined(separator: ",")
+                } else {
+                    Picker(localized("settings.dictionary"), selection: languageSelection) {
+                        ForEach(languagePreferences.visibleEntries) { entry in
+                            Text(verbatim: "\(entry.language.displayName) (\(entry.id))").tag(entry.id)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                    ForEach($languagePreferences.entries) { $entry in
+                        if entry.id == languageSelection.wrappedValue {
+                            LanguageSettings(entry: $entry)
+                        }
                     }
                 }
+                HStack {
+                    TextField(localized("settings.languageCode"), text: $newLanguageTag)
+                        .textFieldStyle(.roundedBorder)
+                        .onSubmit(addLanguage)
+                    Button(localized("settings.add")) { addLanguage() }
+                        .disabled(!languagePreferences.canAdd(languageID))
+                }
+                HStack {
+                    Spacer()
+                    Button(localized("settings.revertLanguages")) { languagePreferences.revert() }
+                    Button(localized("settings.saveLanguages")) {
+                        languagePreferences.save()
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
+                .disabled(!languagePreferences.hasChanges)
             }
         }
         .formStyle(.grouped)
+        .onAppear {
+            languagePreferences = KeywordLanguagePreferences()
+            selectedLanguageID = nil
+            newLanguageTag = ""
+        }
         .frame(width: 520, height: 510)
     }
 }
 
 private struct LanguageSettings: View {
-    let language: KeywordLanguage
-    let remove: () -> Void
-    private var languageName: String { language.displayName }
-    @AppStorage private var enabled: Bool
-    @AppStorage private var words: String
-
-    init(language: KeywordLanguage, remove: @escaping () -> Void) {
-        self.language = language
-        self.remove = remove
-        _enabled = AppStorage(wrappedValue: language.enabledByDefault, language.enabledKey)
-        _words = AppStorage(wrappedValue: language.words, language.wordsKey)
-    }
+    @Binding var entry: KeywordLanguagePreferences.Entry
+    private var languageName: String { entry.language.displayName }
 
     var body: some View {
         HStack {
-            Toggle(localized("language.enable"), isOn: $enabled)
+            Toggle(localized("language.enable"), isOn: $entry.enabled)
                 .accessibilityLabel(localized("language.enableName", languageName))
             Spacer()
-            Button(localized("language.remove"), role: .destructive, action: remove)
+            Button(localized("language.remove"), role: .destructive) { entry.removed = true }
                 .accessibilityLabel(localized("language.removeName", languageName))
         }
         VStack(alignment: .leading, spacing: 6) {
             Text(localized("language.instructions"))
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            TextEditor(text: $words)
+            TextEditor(text: $entry.words)
                 .font(.body)
                 .padding(5)
                 .scrollContentBackground(.hidden)

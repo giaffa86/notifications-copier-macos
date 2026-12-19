@@ -20,6 +20,9 @@
 "settings.languageCode" = "Taalcode, bijv. pl";
 "settings.add" = "Voeg toe";
 "settings.empty" = "Geen talen ingesteld";
+"settings.dictionary" = "Woordenlijst";
+"settings.revertLanguages" = "Wijzigingen terugdraaien";
+"settings.saveLanguages" = "Woordenlijsten opslaan";
 "language.enable" = "Schakel in";
 "language.enableName" = "Schakel %@ in";
 "language.remove" = "Verwijder";

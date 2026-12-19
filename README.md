@@ -45,7 +45,9 @@ interface language.
 
 ## Keywords by language
 
-Open **Settings** (*Impostazioni…*) from the menu bar, then use **Keywords by language** (*Parole chiave per lingua*) to enable or edit the lists for Italian, English, Spanish, French, German, Portuguese, and Dutch. All seven are enabled by default. To add a language, enter its language tag, such as `pl`, and fill in its list. Use **Remove** to exclude a language from detection. Adding it back with the same tag restores its saved keywords. Separate words and phrases with commas.
+Open **Settings** (*Impostazioni…*) from the menu bar and choose a dictionary under **Keywords by language** (*Parole chiave per lingua*). The editor shows one dictionary at a time. Italian, English, Spanish, French, German, Portuguese, and Dutch are enabled by default.
+
+Enter a language tag such as `pl` to add a dictionary. Separate words and phrases with commas. **Remove** excludes a dictionary from detection after you save. Adding it back with the same tag restores its saved keywords and enabled setting. You can switch dictionaries while editing, then choose **Save Dictionaries** to apply all changes or **Revert Changes** to restore the saved lists.
 
 The detector gives priority to codes that follow a configured phrase. It skips a notification if multiple codes are equally plausible. If a single check finds distinct codes in separate notifications, it copies the most recent one and skips automatic paste for that check.
 

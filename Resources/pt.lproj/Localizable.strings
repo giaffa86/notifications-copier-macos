@@ -20,6 +20,9 @@
 "settings.languageCode" = "Código de idioma, p. ex. pl";
 "settings.add" = "Adicionar";
 "settings.empty" = "Nenhum idioma configurado";
+"settings.dictionary" = "Dicionário";
+"settings.revertLanguages" = "Reverter alterações";
+"settings.saveLanguages" = "Guardar dicionários";
 "language.enable" = "Ativar";
 "language.enableName" = "Ativar %@";
 "language.remove" = "Remover";

@@ -1,6 +1,6 @@
 import Foundation
 
-struct KeywordLanguage {
+struct KeywordLanguage: Equatable {
     let id: String
     let name: String
     let words: String
