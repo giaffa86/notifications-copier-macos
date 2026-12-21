@@ -20,6 +20,9 @@
 "settings.languageCode" = "Sprachcode, z. B. pl";
 "settings.add" = "Hinzufügen";
 "settings.empty" = "Keine Sprachen eingerichtet";
+"settings.dictionary" = "Wörterbuch";
+"settings.revertLanguages" = "Änderungen verwerfen";
+"settings.saveLanguages" = "Wörterbücher sichern";
 "language.enable" = "Aktivieren";
 "language.enableName" = "%@ aktivieren";
 "language.remove" = "Entfernen";

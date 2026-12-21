@@ -32,6 +32,14 @@ Xcode Command Line Tools alone.
 3. If the app reports that it cannot access notifications, add it under **System Settings → Privacy & Security → Full Disk Access**. Quit and reopen the app if macOS asks you to.
 4. Trigger a new notification with text such as “Your verification code is 123456.” The menu indicates when the code has been copied. Press **⌘V** to paste it.
 
+## Start automatically at login
+
+1. Move **Notifications Copier.app** to **Applications** if you have not already done so.
+2. Open **System Settings → General → Login Items & Extensions**.
+3. Under **Open at Login**, click **+**, select **Notifications Copier** in **Applications**, and click **Add**.
+
+The app appears in the menu bar each time you sign in. To disable automatic launch, select it under **Open at Login** and click **−**. [Apple Support guide to login items](https://support.apple.com/en-euro/guide/mac-help/mh15189/27/mac/27)
+
 ## Automatic paste
 
 Enable **Paste into the active text field** (*Incolla nel campo di testo attivo*) and allow Notifications Copier under **System Settings → Privacy & Security → Accessibility**. When a code arrives, the app tries to insert it into the focused text field. It skips secure fields and fields that do not support editing through Accessibility. The code remains available on the clipboard.
@@ -45,7 +53,9 @@ interface language.
 
 ## Keywords by language
 
-Open **Settings** (*Impostazioni…*) from the menu bar, then use **Keywords by language** (*Parole chiave per lingua*) to enable or edit the lists for Italian, English, Spanish, French, German, Portuguese, and Dutch. All seven are enabled by default. To add a language, enter its language tag, such as `pl`, and fill in its list. Use **Remove** to exclude a language from detection. Adding it back with the same tag restores its saved keywords. Separate words and phrases with commas.
+Open **Settings** (*Impostazioni…*) from the menu bar and choose a dictionary under **Keywords by language** (*Parole chiave per lingua*). The editor shows one dictionary at a time. Italian, English, Spanish, French, German, Portuguese, and Dutch are enabled by default.
+
+Enter a language tag such as `pl` to add a dictionary. Separate words and phrases with commas. **Remove** excludes a dictionary from detection after you save. Adding it back with the same tag restores its saved keywords and enabled setting. You can switch dictionaries while editing, then choose **Save Dictionaries** to apply all changes or **Revert Changes** to restore the saved lists.
 
 The detector gives priority to codes that follow a configured phrase. It skips a notification if multiple codes are equally plausible. If a single check finds distinct codes in separate notifications, it copies the most recent one and skips automatic paste for that check.
 
