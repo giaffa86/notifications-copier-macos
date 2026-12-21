@@ -2,6 +2,7 @@ import AppKit
 import ApplicationServices
 import SwiftUI
 import OSLog
+import ServiceManagement
 import UserNotifications
 
 func localized(_ key: String) -> String {
@@ -451,6 +452,7 @@ private struct DetectionSettings: View {
             Section {
                 Toggle(localized("menu.copy"), isOn: $monitor.enabled)
                 Toggle(localized("menu.paste"), isOn: $autoPaste)
+                LaunchAtLoginSetting()
             }
             Section(localized("settings.length")) {
                 Stepper(localized("settings.pinMin", Int64(pinMin)), value: $pinMin, in: 1...pinMax)
@@ -555,6 +557,43 @@ private struct LanguageSettings: View {
                         .allowsHitTesting(false)
                 }
                 .accessibilityLabel(localized("language.keywordsName", languageName))
+        }
+    }
+}
+
+
+private struct LaunchAtLoginSetting: View {
+    private let service = SMAppService.mainApp
+    private var serviceStatus = State(wrappedValue: SMAppService.mainApp.status)
+    private var failed = State(wrappedValue: false)
+
+    private func refresh() {
+        serviceStatus.wrappedValue = service.status
+    }
+
+    private func setEnabled(_ enabled: Bool) {
+        failed.wrappedValue = false
+        do {
+            if enabled { try service.register() } else { try service.unregister() }
+        } catch {
+            failed.wrappedValue = service.status != .requiresApproval
+        }
+        refresh()
+    }
+
+    var body: some View {
+        Toggle(localized("login.toggle"), isOn: Binding(
+            get: { serviceStatus.wrappedValue == .enabled },
+            set: setEnabled
+        ))
+        .onAppear(perform: refresh)
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            refresh()
+        }
+        if serviceStatus.wrappedValue == .requiresApproval || failed.wrappedValue {
+            Text(localized(serviceStatus.wrappedValue == .requiresApproval ? "login.approval" : "login.failure"))
+                .foregroundStyle(.secondary)
+            Button(localized("login.settings")) { SMAppService.openSystemSettingsLoginItems() }
         }
     }
 }

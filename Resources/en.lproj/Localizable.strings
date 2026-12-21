@@ -52,3 +52,8 @@
 "test.enableCopy" = "Turn on automatic copying to run the test.";
 "test.saveDictionary" = "Select an enabled dictionary with saved keywords.";
 "test.notDelivered" = "macOS did not confirm delivery of the test notification.";
+
+"login.toggle" = "Launch at Login";
+"login.approval" = "Allow startup in Login Items.";
+"login.failure" = "Could not change launch at login.";
+"login.settings" = "Open Login Items";

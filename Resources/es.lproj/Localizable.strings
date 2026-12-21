@@ -52,3 +52,8 @@
 "test.enableCopy" = "Activa la copia automática para realizar la prueba.";
 "test.saveDictionary" = "Selecciona un diccionario activo con palabras clave guardadas.";
 "test.notDelivered" = "macOS no confirmó la entrega de la notificación de prueba.";
+
+"login.toggle" = "Abrir al iniciar sesión";
+"login.approval" = "Permite el inicio en Ítems de inicio.";
+"login.failure" = "No se pudo cambiar el inicio de sesión.";
+"login.settings" = "Abrir Ítems de inicio";
