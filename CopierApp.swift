@@ -22,6 +22,9 @@ private extension KeywordLanguage {
 struct CopierApp: App {
     @StateObject private var monitor = Monitor()
     @StateObject private var updates = UpdateController()
+    private var languagePreferences = State(wrappedValue: KeywordLanguagePreferences())
+    private var selectedLanguageID = State<String?>(wrappedValue: nil)
+    private var newLanguageTag = State(wrappedValue: "")
 
     var body: some Scene {
         MenuBarExtra("Notifications Copier", systemImage: "doc.on.clipboard") {
@@ -29,7 +32,11 @@ struct CopierApp: App {
         }
         .menuBarExtraStyle(.menu)
         Settings {
-            DetectionSettings()
+            DetectionSettings(
+                languagePreferences: languagePreferences.projectedValue,
+                selectedLanguageID: selectedLanguageID.projectedValue,
+                newLanguageTag: newLanguageTag.projectedValue
+            )
         }
     }
 }
@@ -244,9 +251,9 @@ private struct CopierMenu: View {
 }
 
 private struct DetectionSettings: View {
-    @State private var languagePreferences = KeywordLanguagePreferences()
-    @State private var selectedLanguageID: String?
-    @State private var newLanguageTag = ""
+    @Binding var languagePreferences: KeywordLanguagePreferences
+    @Binding var selectedLanguageID: String?
+    @Binding var newLanguageTag: String
     @AppStorage("pinMin") private var pinMin = 4
     @AppStorage("pinMax") private var pinMax = 8
     @AppStorage("tokenMin") private var tokenMin = 5
@@ -321,11 +328,6 @@ private struct DetectionSettings: View {
             }
         }
         .formStyle(.grouped)
-        .onAppear {
-            languagePreferences = KeywordLanguagePreferences()
-            selectedLanguageID = nil
-            newLanguageTag = ""
-        }
         .frame(width: 520, height: 510)
     }
 }
