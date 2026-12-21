@@ -52,3 +52,8 @@
 "test.enableCopy" = "Aktiviere automatisches Kopieren für den Test.";
 "test.saveDictionary" = "Wähle ein aktives Wörterbuch mit gespeicherten Schlüsselwörtern.";
 "test.notDelivered" = "macOS hat die Zustellung der Testmitteilung nicht bestätigt.";
+
+"login.toggle" = "Bei der Anmeldung öffnen";
+"login.approval" = "Erlaube den Start in den Anmeldeobjekten.";
+"login.failure" = "Der Start bei der Anmeldung konnte nicht geändert werden.";
+"login.settings" = "Anmeldeobjekte öffnen";

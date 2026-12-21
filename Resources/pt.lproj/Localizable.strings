@@ -52,3 +52,8 @@
 "test.enableCopy" = "Ativa a cópia automática para executar o teste.";
 "test.saveDictionary" = "Seleciona um dicionário ativo com palavras-chave guardadas.";
 "test.notDelivered" = "O macOS não confirmou a entrega da notificação de teste.";
+
+"login.toggle" = "Abrir ao iniciar sessão";
+"login.approval" = "Permite o arranque nos elementos de início de sessão.";
+"login.failure" = "Não foi possível alterar o arranque ao iniciar sessão.";
+"login.settings" = "Abrir elementos de início de sessão";

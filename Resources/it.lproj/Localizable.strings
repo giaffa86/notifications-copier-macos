@@ -52,3 +52,8 @@
 "test.enableCopy" = "Attiva la copia automatica per eseguire la prova.";
 "test.saveDictionary" = "Seleziona un dizionario attivo con parole chiave salvate.";
 "test.notDelivered" = "macOS non ha confermato la consegna della notifica di prova.";
+
+"login.toggle" = "Avvia al login";
+"login.approval" = "Consenti l’avvio in Elementi login.";
+"login.failure" = "Impossibile modificare l’avvio al login.";
+"login.settings" = "Apri Elementi login";

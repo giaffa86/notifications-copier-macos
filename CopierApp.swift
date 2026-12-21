@@ -2,6 +2,7 @@ import AppKit
 import ApplicationServices
 import SwiftUI
 import OSLog
+import ServiceManagement
 import UserNotifications
 
 func localized(_ key: String) -> String {
@@ -121,6 +122,35 @@ final class Monitor: ObservableObject {
     private let defaults = UserDefaults.standard
     private var task: Task<Void, Never>?
     private var lastCopy: (code: String, time: Date)?
+    private var pendingTest: (title: String, body: String)?
+
+    struct PasteFocus {
+        let pid: pid_t
+        let element: AXUIElement
+    }
+
+    func prepareTest(_ content: UNNotificationContent, automaticPaste: Bool) -> PasteFocus? {
+        pendingTest = (content.title, content.body)
+        guard automaticPaste, AXIsProcessTrusted(), let target = focusedEditor() else {
+            if automaticPaste { log.notice("No eligible test target at the end of the countdown") }
+            return nil
+        }
+        return target
+    }
+
+    func finishTest() {
+        pendingTest = nil
+    }
+
+    private func focusedEditor() -> PasteFocus? {
+        guard let app = NSWorkspace.shared.frontmostApplication,
+              app.processIdentifier != ProcessInfo.processInfo.processIdentifier else { return nil }
+        var focused: CFTypeRef?
+        let application = AXUIElementCreateApplication(app.processIdentifier)
+        guard AXUIElementCopyAttributeValue(application, kAXFocusedUIElementAttribute as CFString, &focused) == .success,
+              let focused, CFGetTypeID(focused) == AXUIElementGetTypeID() else { return nil }
+        return PasteFocus(pid: app.processIdentifier, element: unsafeDowncast(focused, to: AXUIElement.self))
+    }
     private let log = Logger(subsystem: "local.notificationscopier.macos", category: "Monitor")
 
     private var detector: Detector {
@@ -149,14 +179,17 @@ final class Monitor: ObservableObject {
         return true
     }
 
-    func processDeliveredTest(_ content: UNNotificationContent) {
+    func processDeliveredTest(_ content: UNNotificationContent, target: PasteFocus?) {
         guard enabled, let code = detector.code(in: [content.title, content.subtitle, content.body].joined(separator: "\n"))
         else {
             log.notice("Delivered test did not match the enabled dictionaries")
             return
         }
-        if copy(code, allowPaste: true) {
+        if copy(code, allowPaste: false) {
             log.notice("Delivered test copied to the clipboard")
+            if let target, defaults.bool(forKey: "autoPaste") {
+                insertInFocusedField(code, testTarget: target)
+            }
         }
     }
 
@@ -170,26 +203,22 @@ final class Monitor: ObservableObject {
         if enabled { start() }
     }
 
-    private func insertInFocusedField(_ code: String) {
+    private func insertInFocusedField(_ code: String, testTarget: PasteFocus? = nil) {
         let log = Logger(subsystem: "local.notificationscopier.macos", category: "AutoPaste")
         guard AXIsProcessTrusted() else {
             log.notice("Accessibility permission unavailable")
             return
         }
-        guard let frontmost = NSWorkspace.shared.frontmostApplication,
-              frontmost.processIdentifier != ProcessInfo.processInfo.processIdentifier
-        else { return }
-
-        let application = AXUIElementCreateApplication(frontmost.processIdentifier)
-        let focusedAttribute = kAXFocusedUIElementAttribute as CFString
-        var focusedValue: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(application, focusedAttribute, &focusedValue) == .success,
-              let focusedValue, CFGetTypeID(focusedValue) == AXUIElementGetTypeID()
-        else {
+        guard let current = focusedEditor() else {
             log.notice("Focused accessibility element unavailable")
             return
         }
-        let field = unsafeDowncast(focusedValue, to: AXUIElement.self)
+        if let testTarget,
+           testTarget.pid != current.pid || !CFEqual(testTarget.element, current.element) {
+            log.notice("Test paste skipped because the destination changed")
+            return
+        }
+        let field = current.element
         var role: CFTypeRef?
         var subrole: CFTypeRef?
         AXUIElementCopyAttributeValue(field, kAXRoleAttribute as CFString, &role)
@@ -197,30 +226,31 @@ final class Monitor: ObservableObject {
         guard let role = role as? String,
               [kAXTextFieldRole, kAXTextAreaRole, kAXComboBoxRole].contains(role),
               (subrole as? String) != kAXSecureTextFieldSubrole,
-              NSWorkspace.shared.frontmostApplication?.processIdentifier == frontmost.processIdentifier
+              NSWorkspace.shared.frontmostApplication?.processIdentifier == current.pid
         else {
             log.notice("No supported text field in the foreground")
             return
         }
 
         func focusAndClipboardMatch() -> Bool {
-            var current: CFTypeRef?
-            return AXUIElementCopyAttributeValue(application, focusedAttribute, &current) == .success
-                && current.map { CFEqual($0, field) } == true
-                && NSWorkspace.shared.frontmostApplication?.processIdentifier == frontmost.processIdentifier
+            guard let focused = focusedEditor() else { return false }
+            return focused.pid == current.pid && CFEqual(focused.element, field)
                 && NSPasteboard.general.string(forType: .string) == code
         }
 
-        let selectedText = kAXSelectedTextAttribute as CFString
-        var writable = DarwinBoolean(false)
-        if AXUIElementIsAttributeSettable(field, selectedText, &writable) == .success,
-           writable.boolValue,
-           focusAndClipboardMatch(),
-           AXUIElementSetAttributeValue(field, selectedText, code as CFString) == .success {
-            log.notice("Inserted through the selected text attribute")
-            return
+        // Diagnostic paste uses the editor's native Paste action, which can
+        // succeed even when a write to AXSelectedText reports a false success.
+        if testTarget == nil {
+            let selectedText = kAXSelectedTextAttribute as CFString
+            var writable = DarwinBoolean(false)
+            if AXUIElementIsAttributeSettable(field, selectedText, &writable) == .success,
+               writable.boolValue,
+               focusAndClipboardMatch(),
+               AXUIElementSetAttributeValue(field, selectedText, code as CFString) == .success {
+                log.notice("Inserted through the selected text attribute")
+                return
+            }
         }
-        log.notice("Selected text attribute rejected insertion")
 
         // Native editors can support Paste while exposing selected text as read-only.
         var valueWritable = DarwinBoolean(false)
@@ -237,8 +267,8 @@ final class Monitor: ObservableObject {
         }
         down.flags = .maskCommand
         up.flags = .maskCommand
-        down.postToPid(frontmost.processIdentifier)
-        up.postToPid(frontmost.processIdentifier)
+        down.postToPid(current.pid)
+        up.postToPid(current.pid)
         log.notice("Sent Paste shortcut to the foreground editor")
     }
 
@@ -274,6 +304,9 @@ final class Monitor: ObservableObject {
                             seen.removeAll()
                         }
                         guard seen.insert(entry.id).inserted else { continue }
+                        if let pendingTest,
+                           entry.text.hasPrefix(pendingTest.title + "\n"),
+                           entry.text.hasSuffix("\n" + pendingTest.body) { continue }
                         if let code = detector.code(in: entry.text) {
                             candidate = code
                             foundCodes.insert(code)
@@ -371,13 +404,15 @@ private final class NotificationTest: NSObject, ObservableObject, UNUserNotifica
                 let count = Int.random(in: pinRange)
                 let digits = (0..<count).map { _ in String(Int.random(in: 0...9)) }.joined()
                 content.body = keyword + ": " + digits
+                let target = monitor.prepareTest(content, automaticPaste: automaticPaste)
+                defer { monitor.finishTest() }
                 let id = UUID().uuidString
                 try await center.add(UNNotificationRequest(identifier: id, content: content, trigger: nil))
                 // UserNotifications can confirm delivery of our own notification without relying on the private database.
                 let deadline = ContinuousClock.now.advanced(by: .seconds(8))
                 repeat {
                     if let delivered = await center.deliveredNotifications().first(where: { $0.request.identifier == id }) {
-                        monitor.processDeliveredTest(delivered.request.content)
+                        monitor.processDeliveredTest(delivered.request.content, target: target)
                         message = localized("test.sent")
                         return
                     }
@@ -451,6 +486,7 @@ private struct DetectionSettings: View {
             Section {
                 Toggle(localized("menu.copy"), isOn: $monitor.enabled)
                 Toggle(localized("menu.paste"), isOn: $autoPaste)
+                LaunchAtLoginSetting()
             }
             Section(localized("settings.length")) {
                 Stepper(localized("settings.pinMin", Int64(pinMin)), value: $pinMin, in: 1...pinMax)
@@ -555,6 +591,43 @@ private struct LanguageSettings: View {
                         .allowsHitTesting(false)
                 }
                 .accessibilityLabel(localized("language.keywordsName", languageName))
+        }
+    }
+}
+
+
+private struct LaunchAtLoginSetting: View {
+    private let service = SMAppService.mainApp
+    private var serviceStatus = State(wrappedValue: SMAppService.mainApp.status)
+    private var failed = State(wrappedValue: false)
+
+    private func refresh() {
+        serviceStatus.wrappedValue = service.status
+    }
+
+    private func setEnabled(_ enabled: Bool) {
+        failed.wrappedValue = false
+        do {
+            if enabled { try service.register() } else { try service.unregister() }
+        } catch {
+            failed.wrappedValue = service.status != .requiresApproval
+        }
+        refresh()
+    }
+
+    var body: some View {
+        Toggle(localized("login.toggle"), isOn: Binding(
+            get: { serviceStatus.wrappedValue == .enabled },
+            set: setEnabled
+        ))
+        .onAppear(perform: refresh)
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            refresh()
+        }
+        if serviceStatus.wrappedValue == .requiresApproval || failed.wrappedValue {
+            Text(localized(serviceStatus.wrappedValue == .requiresApproval ? "login.approval" : "login.failure"))
+                .foregroundStyle(.secondary)
+            Button(localized("login.settings")) { SMAppService.openSystemSettingsLoginItems() }
         }
     }
 }

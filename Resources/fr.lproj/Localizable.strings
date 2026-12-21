@@ -52,3 +52,8 @@
 "test.enableCopy" = "Activez la copie automatique pour lancer le test.";
 "test.saveDictionary" = "Sélectionnez un dictionnaire activé contenant des mots-clés enregistrés.";
 "test.notDelivered" = "macOS n’a pas confirmé la réception de la notification de test.";
+
+"login.toggle" = "Ouvrir à la connexion";
+"login.approval" = "Autorisez le lancement dans Ouverture.";
+"login.failure" = "Impossible de modifier l’ouverture à la connexion.";
+"login.settings" = "Ouvrir les réglages Ouverture";

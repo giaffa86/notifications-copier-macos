@@ -52,3 +52,8 @@
 "test.enableCopy" = "Schakel automatisch kopiëren in om de test uit te voeren.";
 "test.saveDictionary" = "Selecteer een actief woordenboek met opgeslagen trefwoorden.";
 "test.notDelivered" = "macOS heeft de bezorging van de testmelding niet bevestigd.";
+
+"login.toggle" = "Open bij inloggen";
+"login.approval" = "Sta het starten toe bij Inloggen.";
+"login.failure" = "Openen bij inloggen kon niet worden gewijzigd.";
+"login.settings" = "Open inlogonderdelen";
