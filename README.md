@@ -59,6 +59,19 @@ Enter a language tag such as `pl` to add a dictionary. Separate words and phrase
 
 The detector gives priority to codes that follow a configured phrase. It skips a notification if multiple codes are equally plausible. If a single check finds distinct codes in separate notifications, it copies the most recent one and skips automatic paste for that check.
 
+## Test a notification
+
+In **Settings**, select an enabled dictionary with saved keywords, then
+choose a keyword under **Troubleshooting** and click **Send Test Notification**.
+Allow Notifications Copier to send notifications if macOS asks. The test
+generates a fictitious PIN within the configured length range and goes through
+the same code detection, clipboard and paste logic as incoming notifications.
+The test checks delivery through macOS User Notifications. Incoming
+notifications from other apps still require Notification Center access. With
+automatic paste enabled, the test waits five seconds so you can focus a text
+field. With automatic paste disabled, the notification is sent immediately. Copying and pasting
+can be toggled from either the menu bar or Settings.
+
 ## Notification access and privacy
 
 The app reads the Notification Center SQLite database in read-only mode when macOS reports a write. A fallback check runs every 10 seconds to catch missed events, including when macOS recreates the files. Apple uses a private database format that can change between macOS versions. [Notification Center database format](https://github.com/ydkhatri/mac_apt/wiki/NOTIFICATIONS)

@@ -2,6 +2,7 @@ import AppKit
 import ApplicationServices
 import SwiftUI
 import OSLog
+import UserNotifications
 
 func localized(_ key: String) -> String {
     NSLocalizedString(key, comment: "")
@@ -18,21 +19,68 @@ private extension KeywordLanguage {
     }
 }
 
+private enum MenuBarIcon {
+    static let template: NSImage = {
+        let image = NSImage(size: NSSize(width: 18, height: 18), flipped: true) { _ in
+            NSColor.black.setStroke()
+            NSColor.black.setFill()
+
+            let bell = NSBezierPath()
+            bell.move(to: NSPoint(x: 10.8, y: 7))
+            bell.curve(to: NSPoint(x: 3.4, y: 7), controlPoint1: NSPoint(x: 10.3, y: 2), controlPoint2: NSPoint(x: 4.1, y: 2))
+            bell.curve(to: NSPoint(x: 1.7, y: 11.6), controlPoint1: NSPoint(x: 3.1, y: 9.2), controlPoint2: NSPoint(x: 2.5, y: 10.7))
+            bell.line(to: NSPoint(x: 7.3, y: 11.6))
+            bell.move(to: NSPoint(x: 5.3, y: 13.3))
+            bell.curve(to: NSPoint(x: 7.3, y: 14), controlPoint1: NSPoint(x: 5.7, y: 14.1), controlPoint2: NSPoint(x: 6.5, y: 14.4))
+            bell.lineWidth = 1.45
+            bell.lineCapStyle = .round
+            bell.lineJoinStyle = .round
+            bell.stroke()
+            NSBezierPath(ovalIn: NSRect(x: 6.4, y: 1.3, width: 1.5, height: 1.5)).fill()
+
+            let clipboard = NSBezierPath(roundedRect: NSRect(x: 9.4, y: 8.6, width: 6.9, height: 7.6),
+                                         xRadius: 1.25, yRadius: 1.25)
+            clipboard.lineWidth = 1.45
+            clipboard.stroke()
+            NSBezierPath(roundedRect: NSRect(x: 11.1, y: 7.3, width: 3.5, height: 2.5),
+                         xRadius: 0.8, yRadius: 0.8).fill()
+            for x in [10.7, 12.35, 14.0] {
+                NSBezierPath(ovalIn: NSRect(x: x, y: 11.9, width: 1.15, height: 1.15)).fill()
+            }
+            return true
+        }
+        image.isTemplate = true
+        return image
+    }()
+}
+
 @main
 struct CopierApp: App {
-    @StateObject private var monitor = Monitor()
+    @StateObject private var monitor: Monitor
     @StateObject private var updates = UpdateController()
+    @StateObject private var notificationTest = NotificationTest()
     private var languagePreferences = State(wrappedValue: KeywordLanguagePreferences())
     private var selectedLanguageID = State<String?>(wrappedValue: nil)
     private var newLanguageTag = State(wrappedValue: "")
 
+    init() {
+        // MenuBarExtra builds its menu on demand; start monitoring at launch.
+        let monitor = Monitor()
+        _monitor = StateObject(wrappedValue: monitor)
+    }
+
     var body: some Scene {
-        MenuBarExtra("Notifications Copier", systemImage: "doc.on.clipboard") {
+        MenuBarExtra {
             CopierMenu(monitor: monitor, updates: updates)
+        } label: {
+            Image(nsImage: MenuBarIcon.template)
+                .accessibilityLabel("Notifications Copier")
         }
         .menuBarExtraStyle(.menu)
         Settings {
             DetectionSettings(
+                monitor: monitor,
+                notificationTest: notificationTest,
                 languagePreferences: languagePreferences.projectedValue,
                 selectedLanguageID: selectedLanguageID.projectedValue,
                 newLanguageTag: newLanguageTag.projectedValue
@@ -72,6 +120,45 @@ final class Monitor: ObservableObject {
 
     private let defaults = UserDefaults.standard
     private var task: Task<Void, Never>?
+    private var lastCopy: (code: String, time: Date)?
+    private let log = Logger(subsystem: "local.notificationscopier.macos", category: "Monitor")
+
+    private var detector: Detector {
+        Detector(keywords: KeywordLanguage.settings(defaults),
+                 pinMin: defaults.object(forKey: "pinMin") as? Int ?? 4,
+                 pinMax: defaults.object(forKey: "pinMax") as? Int ?? 8,
+                 tokenMin: defaults.object(forKey: "tokenMin") as? Int ?? 5,
+                 tokenMax: defaults.object(forKey: "tokenMax") as? Int ?? 10)
+    }
+
+    private func copy(_ code: String, allowPaste: Bool) -> Bool {
+        if let lastCopy, lastCopy.code == code, Date().timeIntervalSince(lastCopy.time) <= 90 {
+            return false
+        }
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        guard pasteboard.setString(code, forType: .string) else {
+            log.error("Could not write the detected code to the clipboard")
+            return false
+        }
+        lastCopy = (code, Date())
+        status = .copied
+        if allowPaste && defaults.bool(forKey: "autoPaste") {
+            insertInFocusedField(code)
+        }
+        return true
+    }
+
+    func processDeliveredTest(_ content: UNNotificationContent) {
+        guard enabled, let code = detector.code(in: [content.title, content.subtitle, content.body].joined(separator: "\n"))
+        else {
+            log.notice("Delivered test did not match the enabled dictionaries")
+            return
+        }
+        if copy(code, allowPaste: true) {
+            log.notice("Delivered test copied to the clipboard")
+        }
+    }
 
     init() {
         if let legacy = UserDefaults.standard.string(forKey: "keywords"),
@@ -116,10 +203,19 @@ final class Monitor: ObservableObject {
             return
         }
 
+        func focusAndClipboardMatch() -> Bool {
+            var current: CFTypeRef?
+            return AXUIElementCopyAttributeValue(application, focusedAttribute, &current) == .success
+                && current.map { CFEqual($0, field) } == true
+                && NSWorkspace.shared.frontmostApplication?.processIdentifier == frontmost.processIdentifier
+                && NSPasteboard.general.string(forType: .string) == code
+        }
+
         let selectedText = kAXSelectedTextAttribute as CFString
         var writable = DarwinBoolean(false)
         if AXUIElementIsAttributeSettable(field, selectedText, &writable) == .success,
            writable.boolValue,
+           focusAndClipboardMatch(),
            AXUIElementSetAttributeValue(field, selectedText, code as CFString) == .success {
             log.notice("Inserted through the selected text attribute")
             return
@@ -128,13 +224,10 @@ final class Monitor: ObservableObject {
 
         // Native editors can support Paste while exposing selected text as read-only.
         var valueWritable = DarwinBoolean(false)
-        var stillFocused: CFTypeRef?
         guard AXUIElementIsAttributeSettable(field, kAXValueAttribute as CFString, &valueWritable) == .success,
               valueWritable.boolValue,
-              AXUIElementCopyAttributeValue(application, focusedAttribute, &stillFocused) == .success,
-              let stillFocused, CFEqual(stillFocused, field),
-              NSWorkspace.shared.frontmostApplication?.processIdentifier == frontmost.processIdentifier,
-              NSPasteboard.general.string(forType: .string) == code,
+              focusAndClipboardMatch(),
+              NSEvent.modifierFlags.intersection([.command, .option, .control, .shift]).isEmpty,
               CGPreflightPostEventAccess(),
               let down = CGEvent(keyboardEventSource: nil, virtualKey: 9, keyDown: true),
               let up = CGEvent(keyboardEventSource: nil, virtualKey: 9, keyDown: false)
@@ -152,11 +245,12 @@ final class Monitor: ObservableObject {
     private func start() {
         task?.cancel()
         status = .checking
+        lastCopy = nil
+        log.notice("Notification monitor started")
         let started = Date().timeIntervalSinceReferenceDate
         task = Task { [weak self] in
             var latest = started
             var seen: Set<Int64> = []
-            var lastCopy: (code: String, time: Date)?
             let store = NotificationStore.system
             let changes = DatabaseChanges(path: store.path)
             defer { withExtendedLifetime(changes) {} }
@@ -171,13 +265,7 @@ final class Monitor: ObservableObject {
                 guard !Task.isCancelled, let self else { return }
                 switch result {
                 case .success(let entries):
-                    let detector = Detector(
-                        keywords: KeywordLanguage.settings(defaults),
-                        pinMin: defaults.object(forKey: "pinMin") as? Int ?? 4,
-                        pinMax: defaults.object(forKey: "pinMax") as? Int ?? 8,
-                        tokenMin: defaults.object(forKey: "tokenMin") as? Int ?? 5,
-                        tokenMax: defaults.object(forKey: "tokenMax") as? Int ?? 10
-                    )
+                    let detector = self.detector
                     var candidate: String?
                     var foundCodes: Set<String> = []
                     for entry in entries {
@@ -191,24 +279,18 @@ final class Monitor: ObservableObject {
                             foundCodes.insert(code)
                         }
                     }
-                    if let candidate,
-                       lastCopy?.code != candidate || lastCopy.map({ Date().timeIntervalSince($0.time) > 90 }) == true {
-                        let pasteboard = NSPasteboard.general
-                        pasteboard.clearContents()
-                        pasteboard.setString(candidate, forType: .string)
-                        lastCopy = (candidate, Date())
-                        status = .copied
-                        if defaults.bool(forKey: "autoPaste"), foundCodes.count == 1 {
-                            insertInFocusedField(candidate)
-                        }
-                    } else if status != .copied || lastCopy.map({ Date().timeIntervalSince($0.time) > 4 }) == true {
+                    let copied = candidate.map { self.copy($0, allowPaste: foundCodes.count == 1) } ?? false
+                    if !copied && (status != .copied || lastCopy.map({ Date().timeIntervalSince($0.time) > 4 }) == true) {
                         status = .watching
                     }
                 case .failure(NotificationStore.ReadError.access):
+                    if status != .access { log.error("Notification database access unavailable") }
                     status = .access
                 case .failure(NotificationStore.ReadError.schema):
+                    if status != .schema { log.error("Notification database format unsupported") }
                     status = .schema
                 case .failure:
+                    if status != .query { log.error("Notification database query failed") }
                     status = .query
                 }
             }
@@ -219,6 +301,7 @@ final class Monitor: ObservableObject {
 private struct CopierMenu: View {
     @ObservedObject var monitor: Monitor
     @ObservedObject var updates: UpdateController
+    @Environment(\.openSettings) private var openSettings
     @AppStorage("autoPaste") private var autoPaste = false
 
     var body: some View {
@@ -239,8 +322,12 @@ private struct CopierMenu: View {
             }
         }
         Divider()
-        SettingsLink {
-            Text(localized("menu.settings"))
+        Button(localized("menu.settings")) {
+            NSApplication.shared.activate(ignoringOtherApps: true)
+            // Let the menu close before asking SwiftUI to make Settings key.
+            DispatchQueue.main.async {
+                openSettings()
+            }
         }
         .keyboardShortcut(",")
         Button(localized(updates.busy ? "update.busy" : "update.check")) { updates.check() }
@@ -250,7 +337,70 @@ private struct CopierMenu: View {
     }
 }
 
+@MainActor
+private final class NotificationTest: NSObject, ObservableObject, UNUserNotificationCenterDelegate {
+    private let center = UNUserNotificationCenter.current()
+    @Published private(set) var busy = false
+    @Published private(set) var countdown = 0
+    @Published private(set) var message: String?
+
+    func send(keyword: String, pinRange: ClosedRange<Int>, automaticPaste: Bool, monitor: Monitor) {
+        guard !busy else { return }
+        busy = true
+        message = nil
+        center.delegate = self
+        Task {
+            defer {
+                busy = false
+                countdown = 0
+            }
+            do {
+                guard try await center.requestAuthorization(options: [.alert]) else {
+                    message = localized("test.permission")
+                    return
+                }
+                if automaticPaste {
+                    for seconds in stride(from: 5, through: 1, by: -1) {
+                        countdown = seconds
+                        try await Task.sleep(for: .seconds(1))
+                    }
+                    countdown = 0
+                }
+                let content = UNMutableNotificationContent()
+                content.title = localized("test.title")
+                let count = Int.random(in: pinRange)
+                let digits = (0..<count).map { _ in String(Int.random(in: 0...9)) }.joined()
+                content.body = keyword + ": " + digits
+                let id = UUID().uuidString
+                try await center.add(UNNotificationRequest(identifier: id, content: content, trigger: nil))
+                // UserNotifications can confirm delivery of our own notification without relying on the private database.
+                let deadline = ContinuousClock.now.advanced(by: .seconds(8))
+                repeat {
+                    if let delivered = await center.deliveredNotifications().first(where: { $0.request.identifier == id }) {
+                        monitor.processDeliveredTest(delivered.request.content)
+                        message = localized("test.sent")
+                        return
+                    }
+                    try await Task.sleep(for: .milliseconds(200))
+                } while ContinuousClock.now < deadline
+                message = localized("test.notDelivered")
+            } catch {
+                message = localized("test.failed")
+            }
+        }
+    }
+
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                            willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+        [.banner, .list]
+    }
+}
+
 private struct DetectionSettings: View {
+    @ObservedObject var monitor: Monitor
+    @ObservedObject var notificationTest: NotificationTest
+    private var testKeyword = State(wrappedValue: "")
+    @AppStorage("autoPaste") private var autoPaste = false
     @Binding var languagePreferences: KeywordLanguagePreferences
     @Binding var selectedLanguageID: String?
     @Binding var newLanguageTag: String
@@ -276,6 +426,18 @@ private struct DetectionSettings: View {
         )
     }
 
+    private var testKeywords: [String] {
+        let id = languageSelection.wrappedValue
+        return languagePreferences.savedKeywords(for: id)
+    }
+
+    private var testSelection: Binding<String> {
+        Binding(get: {
+            testKeywords.contains(testKeyword.wrappedValue)
+                ? testKeyword.wrappedValue : (testKeywords.first ?? "")
+        }, set: { testKeyword.wrappedValue = $0 })
+    }
+
     private func addLanguage() {
         let id = languageID
         guard languagePreferences.canAdd(id) else { return }
@@ -286,6 +448,10 @@ private struct DetectionSettings: View {
 
     var body: some View {
         Form {
+            Section {
+                Toggle(localized("menu.copy"), isOn: $monitor.enabled)
+                Toggle(localized("menu.paste"), isOn: $autoPaste)
+            }
             Section(localized("settings.length")) {
                 Stepper(localized("settings.pinMin", Int64(pinMin)), value: $pinMin, in: 1...pinMax)
                 Stepper(localized("settings.pinMax", Int64(pinMax)), value: $pinMax, in: pinMin...20)
@@ -293,6 +459,13 @@ private struct DetectionSettings: View {
                 Stepper(localized("settings.tokenMax", Int64(tokenMax)), value: $tokenMax, in: tokenMin...32)
             }
             Section(localized("settings.languages")) {
+                HStack {
+                    TextField(localized("settings.languageCode"), text: $newLanguageTag)
+                        .textFieldStyle(.roundedBorder)
+                        .onSubmit(addLanguage)
+                    Button(localized("settings.add")) { addLanguage() }
+                        .disabled(!languagePreferences.canAdd(languageID))
+                }
                 if languagePreferences.visibleEntries.isEmpty {
                     Text(localized("settings.empty"))
                         .foregroundStyle(.secondary)
@@ -310,13 +483,6 @@ private struct DetectionSettings: View {
                     }
                 }
                 HStack {
-                    TextField(localized("settings.languageCode"), text: $newLanguageTag)
-                        .textFieldStyle(.roundedBorder)
-                        .onSubmit(addLanguage)
-                    Button(localized("settings.add")) { addLanguage() }
-                        .disabled(!languagePreferences.canAdd(languageID))
-                }
-                HStack {
                     Spacer()
                     Button(localized("settings.revertLanguages")) { languagePreferences.revert() }
                     Button(localized("settings.saveLanguages")) {
@@ -325,6 +491,35 @@ private struct DetectionSettings: View {
                     .buttonStyle(.borderedProminent)
                 }
                 .disabled(!languagePreferences.hasChanges)
+            }
+            Section(localized("test.section")) {
+                if !testKeywords.isEmpty {
+                    Picker(localized("test.keyword"), selection: testSelection) {
+                        ForEach(testKeywords, id: \.self) { Text(verbatim: $0).tag($0) }
+                    }
+                }
+                HStack(spacing: 10) {
+                    Button(localized("test.send")) {
+                        notificationTest.send(keyword: testSelection.wrappedValue, pinRange: pinMin...pinMax,
+                                              automaticPaste: autoPaste, monitor: monitor)
+                    }
+                    .disabled(notificationTest.busy || !monitor.enabled || testKeywords.isEmpty)
+                    if notificationTest.busy {
+                        ProgressView()
+                            .controlSize(.small)
+                            .accessibilityLabel(localized("test.sending"))
+                        if notificationTest.countdown > 0 {
+                            Text(localized("test.countdown", Int64(notificationTest.countdown)))
+                                .monospacedDigit()
+                        }
+                    }
+                }
+                if !notificationTest.busy, let message = notificationTest.message {
+                    Text(message).foregroundStyle(.secondary)
+                } else if !notificationTest.busy && (!monitor.enabled || testKeywords.isEmpty) {
+                    Text(localized(!monitor.enabled ? "test.enableCopy" : "test.saveDictionary"))
+                        .foregroundStyle(.secondary)
+                }
             }
         }
         .formStyle(.grouped)

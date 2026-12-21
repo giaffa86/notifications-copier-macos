@@ -33,6 +33,16 @@ struct KeywordLanguagePreferences {
 
     var visibleEntries: [Entry] { entries.filter { !$0.removed } }
 
+    func savedKeywords(for id: String) -> [String] {
+        guard let entry = savedEntries.first(where: { $0.id == id && $0.enabled && !$0.removed }) else {
+            return []
+        }
+        var seen = Set<String>()
+        return entry.words.split(separator: ",")
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty && seen.insert($0.lowercased()).inserted }
+    }
+
     func selection(requested: String?, preferred: String?) -> String? {
         let visible = visibleEntries
         return visible.first { $0.id == requested }?.id

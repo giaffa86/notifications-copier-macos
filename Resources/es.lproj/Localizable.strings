@@ -40,3 +40,15 @@
 "update.failed" = "No se pudo actualizar";
 "update.failedDetail" = "Comprueba la conexión y los permisos de escritura de la carpeta de la app. También puedes descargar el ZIP desde GitHub.";
 "update.rollback" = "No se pudo restaurar la app anterior. Sigue disponible en:";
+"test.section" = "Diagnóstico";
+"test.keyword" = "Palabra clave de prueba";
+"test.send" = "Enviar notificación de prueba";
+"test.permission" = "Permite las notificaciones de Notifications Copier en los ajustes de macOS.";
+"test.title" = "Notificación de prueba";
+"test.sent" = "Notificación de prueba enviada.";
+"test.failed" = "No se pudo enviar la notificación de prueba.";
+"test.countdown" = "Notificación en %lld s";
+"test.sending" = "Enviando la notificación…";
+"test.enableCopy" = "Activa la copia automática para realizar la prueba.";
+"test.saveDictionary" = "Selecciona un diccionario activo con palabras clave guardadas.";
+"test.notDelivered" = "macOS no confirmó la entrega de la notificación de prueba.";

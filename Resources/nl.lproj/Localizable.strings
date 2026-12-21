@@ -40,3 +40,15 @@
 "update.failed" = "Update mislukt";
 "update.failedDetail" = "Controleer je verbinding en of je naar de appmap kunt schrijven. Je kunt het ZIP-bestand ook downloaden van GitHub.";
 "update.rollback" = "De vorige app kon niet worden teruggezet. Je vindt die hier:";
+"test.section" = "Probleemoplossing";
+"test.keyword" = "Testtrefwoord";
+"test.send" = "Verstuur testmelding";
+"test.permission" = "Sta meldingen voor Notifications Copier toe in macOS-instellingen.";
+"test.title" = "Testmelding";
+"test.sent" = "Testmelding verstuurd.";
+"test.failed" = "De testmelding kon niet worden verstuurd.";
+"test.countdown" = "Melding over %lld s";
+"test.sending" = "Melding versturen…";
+"test.enableCopy" = "Schakel automatisch kopiëren in om de test uit te voeren.";
+"test.saveDictionary" = "Selecteer een actief woordenboek met opgeslagen trefwoorden.";
+"test.notDelivered" = "macOS heeft de bezorging van de testmelding niet bevestigd.";

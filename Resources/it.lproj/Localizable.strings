@@ -40,3 +40,15 @@
 "update.failed" = "Aggiornamento non riuscito";
 "update.failedDetail" = "Controlla la connessione e verifica di poter scrivere nella cartella dell’app. Puoi anche scaricare lo ZIP da GitHub.";
 "update.rollback" = "Ripristino non riuscito. L’app precedente si trova qui:";
+"test.section" = "Diagnostica";
+"test.keyword" = "Parola chiave di prova";
+"test.send" = "Invia notifica di prova";
+"test.permission" = "Consenti le notifiche per Notifications Copier nelle impostazioni di macOS.";
+"test.title" = "Notifica di prova";
+"test.sent" = "Notifica di prova inviata.";
+"test.failed" = "Impossibile inviare la notifica di prova.";
+"test.countdown" = "Notifica tra %lld s";
+"test.sending" = "Invio della notifica…";
+"test.enableCopy" = "Attiva la copia automatica per eseguire la prova.";
+"test.saveDictionary" = "Seleziona un dizionario attivo con parole chiave salvate.";
+"test.notDelivered" = "macOS non ha confermato la consegna della notifica di prova.";

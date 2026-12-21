@@ -40,3 +40,15 @@
 "update.failed" = "Update fehlgeschlagen";
 "update.failedDetail" = "Prüfe die Verbindung und die Schreibrechte für den App-Ordner. Du kannst die ZIP-Datei auch von GitHub laden.";
 "update.rollback" = "Die vorherige App konnte nicht wiederhergestellt werden. Sie befindet sich hier:";
+"test.section" = "Fehlerbehebung";
+"test.keyword" = "Test-Schlüsselwort";
+"test.send" = "Testmitteilung senden";
+"test.permission" = "Erlaube Mitteilungen für Notifications Copier in den macOS-Einstellungen.";
+"test.title" = "Testmitteilung";
+"test.sent" = "Testmitteilung gesendet.";
+"test.failed" = "Testmitteilung konnte nicht gesendet werden.";
+"test.countdown" = "Mitteilung in %lld s";
+"test.sending" = "Mitteilung wird gesendet …";
+"test.enableCopy" = "Aktiviere automatisches Kopieren für den Test.";
+"test.saveDictionary" = "Wähle ein aktives Wörterbuch mit gespeicherten Schlüsselwörtern.";
+"test.notDelivered" = "macOS hat die Zustellung der Testmitteilung nicht bestätigt.";
