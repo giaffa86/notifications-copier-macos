@@ -40,3 +40,15 @@
 "update.failed" = "Échec de la mise à jour";
 "update.failedDetail" = "Vérifiez votre connexion et les droits d’écriture dans le dossier de l’app. Vous pouvez aussi télécharger le ZIP depuis GitHub.";
 "update.rollback" = "Impossible de restaurer l’app précédente. Elle reste disponible ici :";
+"test.section" = "Dépannage";
+"test.keyword" = "Mot-clé de test";
+"test.send" = "Envoyer une notification de test";
+"test.permission" = "Autorisez les notifications de Notifications Copier dans les réglages de macOS.";
+"test.title" = "Notification de test";
+"test.sent" = "Notification de test envoyée.";
+"test.failed" = "Impossible d’envoyer la notification de test.";
+"test.countdown" = "Notification dans %lld s";
+"test.sending" = "Envoi de la notification…";
+"test.enableCopy" = "Activez la copie automatique pour lancer le test.";
+"test.saveDictionary" = "Sélectionnez un dictionnaire activé contenant des mots-clés enregistrés.";
+"test.notDelivered" = "macOS n’a pas confirmé la réception de la notification de test.";

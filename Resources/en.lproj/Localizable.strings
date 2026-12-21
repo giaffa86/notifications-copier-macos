@@ -40,3 +40,15 @@
 "update.failed" = "Update failed";
 "update.failedDetail" = "Check your connection and make sure you can write to the app’s folder. You can also download the ZIP from GitHub.";
 "update.rollback" = "Could not restore the previous app. It is still available at:";
+"test.section" = "Troubleshooting";
+"test.keyword" = "Test keyword";
+"test.send" = "Send Test Notification";
+"test.permission" = "Allow notifications for Notifications Copier in macOS Settings.";
+"test.title" = "Test Notification";
+"test.sent" = "Test notification sent.";
+"test.failed" = "Could not send the test notification.";
+"test.countdown" = "Notification in %lld s";
+"test.sending" = "Sending notification…";
+"test.enableCopy" = "Turn on automatic copying to run the test.";
+"test.saveDictionary" = "Select an enabled dictionary with saved keywords.";
+"test.notDelivered" = "macOS did not confirm delivery of the test notification.";
